@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if is_edit %}تعديل سؤال{% else %}إضافة سؤال جديد{% endif %} - {{ quiz.title }} | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/assessments.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="assessment-card p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom flex-wrap gap-2">
+                    <div>
+                        <span class="f-badge f-badge-navy mb-2 tabular-nums">
+                            {{ quiz.title }} (المستخدم: {{ actual_total_points }} / {{ quiz.total_marks }} درجة)
+                        </span>
+                        <h2 class="h3 fw-bold mb-0">
+                            {% if is_edit %}تعديل السؤال رقم {{ question.order }}{% else %}إضافة سؤال جديد{% endif %}
+                        </h2>
+                    </div>
+                    <a href="{% url 'assessments:manage_questions' quiz.pk %}" class="btn btn-outline-navy rounded-pill px-3">
+                        <i class="fa-solid fa-arrow-right me-1"></i> العودة لقائمة الأسئلة
+                    </a>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.question_type.id_for_label }}" class="form-label">
+                                {{ form.question_type.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.question_type }}
+                            {% if form.question_type.errors %}
+                                <div class="text-danger small mt-1">{{ form.question_type.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="{{ form.order.id_for_label }}" class="form-label">
+                                {{ form.order.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.order }}
+                            {% if form.order.errors %}
+                                <div class="text-danger small mt-1">{{ form.order.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="{{ form.points.id_for_label }}" class="form-label">
+                                {{ form.points.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.points }}
+                            {% if form.points.errors %}
+                                <div class="text-danger small mt-1">{{ form.points.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.question_text.id_for_label }}" class="form-label">
+                                {{ form.question_text.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.question_text }}
+                            {% if form.question_text.errors %}
+                                <div class="text-danger small mt-1">{{ form.question_text.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.explanation.id_for_label }}" class="form-label">{{ form.explanation.label }}</label>
+                            {{ form.explanation }}
+                            <div class="form-text">اكتب تفسيرًا تعليميًا مختصرًا يوضح الفكرة الصحيحة، ليحصل الطالب على تغذية راجعة بعد الاختبار.</div>
+                            {% if form.explanation.errors %}<div class="text-danger small mt-1">{{ form.explanation.errors|striptags }}</div>{% endif %}
+                        </div>
+
+                        <!-- Multiple Choice Section -->
+                        <div class="col-12" id="mcqSection">
+                            <div class="p-4 f-subcard">
+                                <h5 class="fw-bold mb-3">
+                                    <i class="fa-solid fa-list-ul text-coral me-2"></i> خيارات الاختيار من متعدد
+                                </h5>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label for="{{ form.choice_1.id_for_label }}" class="form-label">{{ form.choice_1.label }}</label>
+                                        {{ form.choice_1 }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="{{ form.choice_2.id_for_label }}" class="form-label">{{ form.choice_2.label }}</label>
+                                        {{ form.choice_2 }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="{{ form.choice_3.id_for_label }}" class="form-label">{{ form.choice_3.label }}</label>
+                                        {{ form.choice_3 }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="{{ form.choice_4.id_for_label }}" class="form-label">{{ form.choice_4.label }}</label>
+                                        {{ form.choice_4 }}
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="{{ form.correct_choice.id_for_label }}" class="form-label">
+                                            {{ form.correct_choice.label }} <span class="text-danger">*</span>
+                                        </label>
+                                        {{ form.correct_choice }}
+                                        {% if form.correct_choice.errors %}
+                                            <div class="text-danger small mt-1">{{ form.correct_choice.errors|striptags }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- True / False Section -->
+                        <div class="col-12" id="tfSection" style="display: none;">
+                            <div class="p-4 f-subcard">
+                                <h5 class="fw-bold mb-3">
+                                    <i class="fa-solid fa-check-double text-sage-ink me-2"></i> {{ form.true_false_answer.label }}
+                                </h5>
+                                <div class="d-flex gap-4">
+                                    {% for radio in form.true_false_answer %}
+                                        <div class="form-check">
+                                            {{ radio.tag }}
+                                            <label class="form-check-label fw-semibold" for="{{ radio.id_for_label }}">
+                                                {{ radio.choice_label }}
+                                            </label>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                {% if form.true_false_answer.errors %}
+                                    <div class="text-danger small mt-2">{{ form.true_false_answer.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Essay Section Info -->
+                        <div class="col-12" id="essaySection" style="display: none;">
+                            <div class="alert alert-info mb-0">
+                                <i class="fa-solid fa-pen-nib me-2"></i>
+                                سيظهر للطالب مربع نص حر لكتابة الإجابة المقالية، وسيتم حفظ الإجابة لتصحيحها يدوياً وإضافة الملاحظات من لوحة المعلم.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a href="{% url 'assessments:manage_questions' quiz.pk %}" class="btn btn-outline-navy rounded-pill px-4">إلغاء</a>
+                        <button type="submit" class="btn btn-forsaty-primary rounded-pill px-4 fw-bold">
+                            <i class="fa-solid fa-floppy-disk me-2"></i>
+                            {% if is_edit %}حفظ التعديلات{% else %}حفظ السؤال{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const typeSelect = document.getElementById('id_question_type');
+    const mcqSection = document.getElementById('mcqSection');
+    const tfSection = document.getElementById('tfSection');
+    const essaySection = document.getElementById('essaySection');
+    if (!typeSelect) return;
+
+    function toggleSections() {
+        const val = typeSelect.value;
+        mcqSection.style.display = val === 'multiple_choice' ? 'block' : 'none';
+        tfSection.style.display = val === 'true_false' ? 'block' : 'none';
+        essaySection.style.display = (val === 'essay' || val === 'short_answer') ? 'block' : 'none';
+    }
+
+    typeSelect.addEventListener('change', toggleSections);
+    toggleSections();
+});
+</script>
+{% endblock %}

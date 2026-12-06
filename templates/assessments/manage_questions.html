@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}إدارة أسئلة: {{ quiz.title }} | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/assessments.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container position-relative" style="z-index: 1;">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="page-banner-eyebrow">
+                    <i class="fa-solid fa-list-ol"></i>
+                    <span>إدارة أسئلة الاختبار</span>
+                </div>
+                <h1 class="h2 fw-bold mb-1">{{ quiz.title }}</h1>
+                <p class="page-banner-lead mb-0 tabular-nums">
+                    مجموع درجات الأسئلة الحالية: {{ actual_total_points }} من أصل {{ quiz.total_marks }} درجة
+                </p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{% url 'assessments:manage_quizzes' %}" class="btn btn-hero-outline-light rounded-pill px-3">
+                    <i class="fa-solid fa-arrow-right me-1"></i> جميع الاختبارات
+                </a>
+                <a href="{% url 'assessments:quiz_detail' quiz.pk %}" class="btn btn-hero-outline-light rounded-pill px-3">
+                    <i class="fa-solid fa-eye me-1"></i> معاينة
+                </a>
+                <a href="{% url 'assessments:question_create' quiz.pk %}" class="btn btn-forsaty-accent rounded-pill px-4 fw-bold">
+                    <i class="fa-solid fa-plus me-1"></i> إضافة سؤال جديد
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        {% if not is_balanced %}
+            <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                <span>
+                    <i class="fa-solid fa-scale-unbalanced me-2"></i>
+                    مجموع درجات الأسئلة الفعلية (<strong>{{ actual_total_points }}</strong>) لا يساوي الدرجة النهائية المحددة للاختبار (<strong>{{ quiz.total_marks }}</strong>) — المتبقي: <strong>{{ remaining_marks }}</strong> درجة.
+                </span>
+                <a href="{% url 'assessments:quiz_edit' quiz.pk %}" class="btn btn-sm btn-outline-navy rounded-pill px-3">
+                    ضبط الدرجة النهائية
+                </a>
+            </div>
+        {% endif %}
+
+        <div class="assessment-card p-4">
+            {% if questions %}
+                <div class="d-flex flex-column gap-3">
+                    {% for q in questions %}
+                        <div class="p-4 rounded-4 f-subcard">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <span class="f-badge f-badge-navy px-3 py-2 tabular-nums">سؤال {{ q.order }}</span>
+                                    <span class="f-badge f-badge-ivory px-3 py-2">{{ q.get_question_type_display }}</span>
+                                    <span class="f-badge f-badge-coral px-3 py-2 tabular-nums">{{ q.points }} درجة</span>
+                                </div>
+                                <div class="d-flex gap-1">
+                                    <a href="{% url 'assessments:question_edit' quiz.pk q.pk %}" class="btn btn-sm btn-outline-navy rounded-pill px-3">
+                                        <i class="fa-solid fa-pen me-1"></i> تعديل
+                                    </a>
+                                    <a href="{% url 'assessments:question_delete' quiz.pk q.pk %}" class="btn btn-sm btn-outline-danger rounded-pill px-3" aria-label="حذف">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <h5 class="fw-bold mb-2">{{ q.question_text }}</h5>
+
+                            {% if q.question_type == 'multiple_choice' %}
+                                <div class="row g-2 mt-2">
+                                    {% for ch in q.choices.all %}
+                                        <div class="col-md-6">
+                                            <div class="p-2 px-3 rounded-3 bg-white border {% if ch.is_correct %}bg-sage-soft text-sage-ink fw-bold{% endif %} small" {% if ch.is_correct %}style="border-color: var(--f-sage-mid) !important;"{% endif %}>
+                                                {% if ch.is_correct %}
+                                                    <i class="fa-solid fa-circle-check me-1"></i>
+                                                {% else %}
+                                                    <i class="fa-regular fa-circle me-1 text-muted"></i>
+                                                {% endif %}
+                                                {{ ch.choice_text }}
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% elif q.question_type == 'true_false' %}
+                                <div class="small text-sage-ink fw-bold">
+                                    <i class="fa-solid fa-circle-check me-1"></i>
+                                    الإجابة الصحيحة: {% if q.correct_boolean %}صح{% else %}خطأ{% endif %}
+                                </div>
+                            {% else %}
+                                <div class="small text-muted">
+                                    <i class="fa-solid fa-pen-nib me-1"></i> سؤال مقالي يُصحَّح يدوياً بواسطة المعلم.
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="f-empty-state border-0">
+                    <div class="f-empty-icon"><i class="fa-solid fa-circle-question"></i></div>
+                    <h4 class="fw-bold mb-2">لا توجد أسئلة في هذا الاختبار بعد</h4>
+                    <p class="text-muted mb-4">أضف أسئلة اختيار من متعدد أو صح وخطأ أو أسئلة مقالية.</p>
+                    <a href="{% url 'assessments:question_create' quiz.pk %}" class="btn btn-forsaty-primary rounded-pill px-4 fw-bold">
+                        <i class="fa-solid fa-plus me-1"></i> إضافة السؤال الأول
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}الصفحة غير موجودة (404) | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper d-flex align-items-center">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="profile-card p-4 p-md-5 text-center" style="border-top: 4px solid var(--f-coral);">
+                    <div class="f-empty-icon mx-auto mb-3">
+                        <i class="fa-solid fa-compass text-coral"></i>
+                    </div>
+                    <span class="f-badge f-badge-coral px-3 py-2 mb-3">
+                        خطأ 404 &bull; الصفحة غير موجودة
+                    </span>
+                    <h2 class="fw-bold mb-2">تعذّر العثور على الصفحة المطلوبة</h2>
+                    <p class="text-muted mb-4">
+                        ربما تم نقل الرابط أو حذفه أو أن العنوان الذي أدخلته غير صحيح.
+                    </p>
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                        <a href="{% url 'core:home' %}" class="btn btn-forsaty-primary rounded-pill px-4">
+                            <i class="fa-solid fa-house me-1"></i> الصفحة الرئيسية
+                        </a>
+                        <a href="{% url 'learning:course_list' %}" class="btn btn-forsaty-accent rounded-pill px-4">
+                            <i class="fa-solid fa-graduation-cap me-1"></i> تصفح الكورسات
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

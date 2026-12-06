@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" fill="none">
+  <rect width="600" height="360" fill="#17243D"/>
+  <!-- Subtle architectural circles -->
+  <circle cx="510" cy="70" r="110" fill="#FF704F" fill-opacity="0.14"/>
+  <circle cx="95" cy="295" r="120" fill="#D8E9DF" fill-opacity="0.12"/>
+  <rect x="42" y="42" width="516" height="276" rx="20" stroke="#F4EFE5" stroke-opacity="0.12" stroke-width="1.5"/>
+
+  <!-- Center emblem -->
+  <rect x="242" y="96" width="116" height="116" rx="28" fill="#F4EFE5" fill-opacity="0.1" stroke="#F4EFE5" stroke-opacity="0.22" stroke-width="1.5"/>
+  <path d="M300 124 L318 142 L318 180 L282 180 L282 142 Z" fill="#FF704F"/>
+  <circle cx="300" cy="154" r="8" fill="#17243D"/>
+  <path d="M282 164 L268 178 L282 178 Z" fill="#D8E9DF"/>
+  <path d="M318 164 L332 178 L318 178 Z" fill="#D8E9DF"/>
+  <rect x="288" y="186" width="24" height="6" rx="3" fill="#F4EFE5" fill-opacity="0.7"/>
+
+  <!-- Bottom progress lines -->
+  <rect x="190" y="238" width="220" height="10" rx="5" fill="#F4EFE5" fill-opacity="0.2"/>
+  <rect x="235" y="238" width="175" height="10" rx="5" fill="#D8E9DF"/>
+  <rect x="235" y="262" width="130" height="8" rx="4" fill="#F4EFE5" fill-opacity="0.28"/>
+</svg>

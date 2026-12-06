@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}إدارة التكليفات والواجبات | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/assignments.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container position-relative" style="z-index: 1;">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="page-banner-eyebrow">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <span>استوديو المعلم لإدارة التكليفات</span>
+                </div>
+                <h1 class="h2 fw-bold mb-1">إدارة الواجبات وتسليمات الطلاب</h1>
+                <p class="page-banner-lead mb-0">أنشئ التكليفات العملية، أرفق الملفات التعليمية، وتابع التسليمات والتصحيح.</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{% url 'assignments:assignment_list' %}" class="btn btn-hero-outline-light rounded-pill px-4">
+                    <i class="fa-solid fa-eye me-1"></i> عرض قائمة الواجبات
+                </a>
+                <a href="{% url 'assignments:assignment_create' %}" class="btn btn-forsaty-accent rounded-pill px-4 fw-bold">
+                    <i class="fa-solid fa-plus me-1"></i> إنشاء واجب جديد
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <!-- Stats Row -->
+        <div class="row g-3 mb-4 tabular-nums">
+            <div class="col-6 col-lg-3">
+                <div class="f-kpi-card d-flex align-items-center gap-3">
+                    <span class="f-kpi-icon navy"><i class="fa-solid fa-tasks"></i></span>
+                    <div>
+                        <div class="text-muted small">إجمالي الواجبات</div>
+                        <div class="fs-3 fw-bold text-navy">{{ stats.total }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="f-kpi-card d-flex align-items-center gap-3">
+                    <span class="f-kpi-icon sage"><i class="fa-solid fa-circle-check"></i></span>
+                    <div>
+                        <div class="text-muted small">الواجبات المنشورة</div>
+                        <div class="fs-3 fw-bold text-sage-ink">{{ stats.published }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="f-kpi-card d-flex align-items-center gap-3">
+                    <span class="f-kpi-icon ivory"><i class="fa-solid fa-file-pen"></i></span>
+                    <div>
+                        <div class="text-muted small">المسودات (غير منشورة)</div>
+                        <div class="fs-3 fw-bold text-navy">{{ stats.drafts }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="f-kpi-card d-flex align-items-center gap-3">
+                    <span class="f-kpi-icon coral"><i class="fa-solid fa-hourglass-half"></i></span>
+                    <div>
+                        <div class="text-muted small">تسليمات بانتظار التصحيح</div>
+                        <div class="fs-3 fw-bold text-coral">{{ stats.pending_grading }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="assignment-card p-4">
+            {% if assignments %}
+                <div class="f-table-wrap">
+                    <div class="table-responsive">
+                        <table class="table f-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>الواجب</th>
+                                    <th>الكورس / الدرس</th>
+                                    <th>الموعد النهائي</th>
+                                    <th>التسليمات</th>
+                                    <th>الحالة</th>
+                                    <th class="text-center">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in assignments %}
+                                    <tr>
+                                        <td>
+                                            <a href="{% url 'assignments:assignment_detail' item.pk %}" class="fw-bold text-navy text-decoration-none">
+                                                {{ item.title }}
+                                            </a>
+                                            <div class="small text-muted tabular-nums">الدرجة النهائية: {{ item.max_score }}</div>
+                                        </td>
+                                        <td class="small">
+                                            <div class="fw-semibold">{{ item.course.title }}</div>
+                                            {% if item.lesson %}
+                                                <div class="text-muted">{{ item.lesson.title }}</div>
+                                            {% endif %}
+                                        </td>
+                                        <td class="small tabular-nums">
+                                            {% if item.due_date %}
+                                                <span class="{% if item.is_overdue %}text-danger fw-semibold{% else %}text-muted{% endif %}">
+                                                    {{ item.due_date|date:"Y/m/d H:i" }}
+                                                </span>
+                                            {% else %}
+                                                <span class="text-muted">مفتوح</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="tabular-nums">
+                                            <a href="{% url 'assignments:assignment_submissions' item.pk %}" class="text-decoration-none fw-semibold">
+                                                {{ item.submissions_count }} تسليم
+                                            </a>
+                                            {% if item.ungraded_count %}
+                                                <div class="mt-1">
+                                                    <span class="f-badge f-badge-warning">{{ item.ungraded_count }} بانتظار التصحيح</span>
+                                                </div>
+                                            {% elif item.graded_count %}
+                                                <div class="mt-1">
+                                                    <span class="f-badge f-badge-sage">{{ item.graded_count }} مصحح</span>
+                                                </div>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if item.is_published %}
+                                                <span class="f-badge f-badge-sage">منشور</span>
+                                            {% else %}
+                                                <span class="f-badge f-badge-ivory">مسودة</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                                <a href="{% url 'assignments:assignment_submissions' item.pk %}" class="btn btn-sm btn-outline-navy rounded-pill px-3">
+                                                    <i class="fa-solid fa-inbox me-1"></i> التسليمات
+                                                </a>
+                                                <a href="{% url 'assignments:assignment_edit' item.pk %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                                                    تعديل
+                                                </a>
+                                                <form method="post" action="{% url 'assignments:assignment_toggle_publish' item.pk %}" class="m-0">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm {% if item.is_published %}btn-outline-warning text-dark{% else %}f-btn-sage{% endif %} rounded-pill px-3">
+                                                        {% if item.is_published %}إلغاء النشر{% else %}نشر{% endif %}
+                                                    </button>
+                                                </form>
+                                                <a href="{% url 'assignments:assignment_delete' item.pk %}" class="btn btn-sm btn-outline-danger rounded-pill px-3" aria-label="حذف">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% else %}
+                <div class="f-empty-state border-0">
+                    <div class="f-empty-icon"><i class="fa-solid fa-file-circle-plus"></i></div>
+                    <h4 class="fw-bold mb-2">لا توجد واجبات مضافة بعد</h4>
+                    <p class="text-muted mb-4">ابدأ بإنشاء أول تكليف عملي وربطه بأحد الكورسات أو الدروس.</p>
+                    <a href="{% url 'assignments:assignment_create' %}" class="btn btn-forsaty-primary rounded-pill px-4 fw-bold">
+                        <i class="fa-solid fa-plus me-1"></i> إنشاء واجب جديد
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

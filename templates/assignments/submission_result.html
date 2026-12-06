@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}تفاصيل التسليم والنتيجة: {{ assignment.title }} | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/assignments.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Result Banner Card -->
+    <div class="assignment-card p-4 p-md-5 mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-md-4 text-center tabular-nums">
+                {% if show_grade %}
+                    <div class="grade-badge-circle">
+                        <span class="fs-2 fw-bold">{{ submission.grade }}</span>
+                        <span class="small fw-semibold">من {{ assignment.max_score }}</span>
+                    </div>
+                {% else %}
+                    <div class="grade-badge-circle pending">
+                        <i class="fa-solid fa-hourglass-half fs-2 mb-1"></i>
+                        <span class="small fw-bold">قيد المراجعة</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-8">
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="f-badge f-badge-navy">
+                        {{ assignment.course.title }}
+                    </span>
+                    {% if show_grade %}
+                        <span class="f-badge f-badge-sage">
+                            <i class="fa-solid fa-circle-check"></i> تم اعتماد التصحيح
+                        </span>
+                    {% else %}
+                        <span class="f-badge f-badge-warning">
+                            <i class="fa-solid fa-clock"></i> بانتظار تصحيح واعتماد المعلم
+                        </span>
+                    {% endif %}
+                    {% if submission.is_late %}
+                        <span class="f-badge f-badge-danger">تسليم متأخر</span>
+                    {% endif %}
+                </div>
+
+                <h2 class="fw-bold mb-2">{{ assignment.title }}</h2>
+                <p class="text-muted small mb-3 tabular-nums">
+                    تاريخ التسليم: <strong>{{ submission.submitted_at|date:"Y/m/d H:i" }}</strong>
+                    {% if show_grade and submission.graded_at %}
+                        &bull; تاريخ التصحيح: <strong>{{ submission.graded_at|date:"Y/m/d H:i" }}</strong>
+                    {% endif %}
+                </p>
+
+                {% if show_grade %}
+                    {% if submission.feedback %}
+                        <div class="alert alert-info mb-3">
+                            <strong><i class="fa-solid fa-comment-dots me-1"></i> ملاحظات وتغذية راجعة من المعلم:</strong>
+                            <div class="mt-1">{{ submission.feedback|linebreaksbr }}</div>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="f-subcard p-3 small text-muted mb-3">
+                        <i class="fa-solid fa-shield-halved me-1 text-navy"></i>
+                        ستظهر الدرجة وملاحظات التقييم هنا فور قيام المعلم بمراجعة تسليمك واعتماد النتيجة.
+                    </div>
+                {% endif %}
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'assignments:assignment_detail' assignment.pk %}" class="btn btn-outline-navy rounded-pill px-4">
+                        <i class="fa-solid fa-arrow-right me-1"></i> العودة لصفحة الواجب
+                    </a>
+                    {% if is_manager %}
+                        <a href="{% url 'assignments:grade_submission' assignment.pk submission.pk %}" class="btn btn-forsaty-primary rounded-pill px-4">
+                            <i class="fa-solid fa-pen-to-square me-1"></i> تعديل / مراجعة التقييم
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submitted Content Preview -->
+    <div class="assignment-card p-4">
+        <h4 class="fw-bold mb-4">
+            <i class="fa-solid fa-paperclip text-coral me-2"></i> محتوى التسليم المرفوع
+        </h4>
+
+        {% if submission.text_response %}
+            <div class="mb-4">
+                <h6 class="fw-bold text-muted small mb-2">الإجابة النصية / الملاحظات:</h6>
+                <div class="p-3 f-subcard" style="line-height: 1.85;">
+                    {{ submission.text_response|linebreaks }}
+                </div>
+            </div>
+        {% endif %}
+
+        {% if submission.submission_url %}
+            <div class="mb-4">
+                <h6 class="fw-bold text-muted small mb-2">الرابط المرفق:</h6>
+                <div class="attachment-chip">
+                    <span class="small text-break" dir="ltr">{{ submission.submission_url }}</span>
+                    <a href="{{ submission.submission_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-navy rounded-pill px-3">
+                        فتح الرابط <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if submission.submission_file %}
+            <div class="mb-4">
+                <h6 class="fw-bold text-muted small mb-2">ملف التسليم الرئيسي:</h6>
+                {% if has_main_file %}
+                    <div class="attachment-chip">
+                        <span class="small fw-semibold" dir="ltr">{{ submission.submission_file.name }}</span>
+                        <a href="{{ submission.submission_file.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-forsaty-primary rounded-pill px-3">
+                            تحميل / عرض
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning small mb-0">الملف غير متوفر على الخادم.</div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% if attachments %}
+            <div>
+                <h6 class="fw-bold text-muted small mb-2">الملفات الإضافية:</h6>
+                <div class="d-flex flex-column gap-2">
+                    {% for att in attachments %}
+                        <div class="attachment-chip">
+                            <span class="small fw-semibold" dir="ltr">{{ att.name }}</span>
+                            {% if att.exists %}
+                                <a href="{{ att.obj.file.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-navy rounded-pill px-3">
+                                    تحميل / عرض
+                                </a>
+                            {% else %}
+                                <span class="f-badge f-badge-ivory">غير متوفر</span>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

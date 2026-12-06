@@ -1,0 +1,83 @@
+/* ==========================================================================
+   Forsaty | فرصتي — Forum & Discussions Stylesheet
+   ========================================================================== */
+
+.forum-card {
+    background-color: var(--f-white);
+    border: 1px solid var(--f-border);
+    border-radius: var(--f-radius-md);
+    box-shadow: var(--f-shadow-xs);
+}
+
+.forum-topic-item {
+    background-color: var(--f-white);
+    border: 1px solid var(--f-border);
+    border-radius: 20px;
+    padding: 1.4rem 1.55rem;
+    box-shadow: var(--f-shadow-xs);
+    transition: var(--f-transition);
+}
+
+.forum-topic-item:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--f-shadow-md);
+    border-color: #CEC2AC;
+}
+
+.forum-topic-item.pinned {
+    border-right: 5px solid var(--f-coral);
+    background-color: #FFFDF9;
+}
+
+.forum-topic-item.closed {
+    opacity: 0.92;
+}
+
+.forum-avatar-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    font-size: 1.08rem;
+    flex-shrink: 0;
+    background-color: var(--f-ivory);
+    color: var(--f-navy);
+    border: 1px solid var(--f-border);
+}
+
+.forum-avatar-badge.teacher {
+    background-color: var(--f-sage);
+    color: var(--f-sage-ink);
+    border-color: var(--f-sage-mid);
+}
+
+.forum-avatar-badge.admin {
+    background-color: var(--f-coral-soft);
+    color: var(--f-coral-ink);
+    border-color: rgba(255, 112, 79, 0.35);
+}
+
+.forum-reply-card {
+    background-color: var(--f-white);
+    border: 1px solid var(--f-border);
+    border-radius: 16px;
+    padding: 1.4rem;
+    transition: var(--f-transition);
+    box-shadow: var(--f-shadow-xs);
+}
+
+.forum-reply-card:hover {
+    border-color: #CEC2AC;
+    box-shadow: var(--f-shadow-sm);
+}
+
+.forum-content-body {
+    font-family: 'Tajawal', 'Cairo', sans-serif;
+    font-size: 1.04rem;
+    line-height: 1.95;
+    color: var(--f-navy);
+}

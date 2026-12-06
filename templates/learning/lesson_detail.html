@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ lesson.title }} - {{ course.title }} | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/learning.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Distraction-Free Lesson Theater Top Bar -->
+<section class="lesson-theater-bar">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <nav aria-label="breadcrumb" class="mb-1">
+                    <ol class="breadcrumb mb-0 small">
+                        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">الرئيسية</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'learning:course_list' %}">الكورسات</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'learning:course_detail' course.pk %}">{{ course.title }}</a></li>
+                        <li class="breadcrumb-item active lesson-breadcrumb-active fw-bold" aria-current="page">{{ lesson.title }}</li>
+                    </ol>
+                </nav>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="f-badge f-badge-coral-solid tabular-nums">الدرس {{ lesson.order }}</span>
+                    <h1 class="h4 fw-bold text-white mb-0">{{ lesson.title }}</h1>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="f-badge f-badge-sage tabular-nums">
+                    <i class="fa-solid fa-chart-simple"></i> تقدم الكورس: {{ progress.percentage }}%
+                </span>
+                {% if is_manager %}
+                    <a href="{% url 'learning:lesson_edit' course.pk lesson.pk %}" class="btn btn-sm btn-hero-outline-light rounded-pill px-3">
+                        <i class="fa-solid fa-pen me-1"></i> تعديل الدرس
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-4 py-md-5">
+    <div class="row g-4">
+        <!-- Main Lesson Content -->
+        <div class="col-lg-8">
+            <div class="learning-card p-4 p-md-5 mb-4">
+                <!-- Lesson Status Badges -->
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pb-3 border-bottom">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="f-badge f-badge-navy tabular-nums">
+                            الدرس رقم {{ lesson.order }}
+                        </span>
+                        {% if is_lesson_completed %}
+                            <span class="f-badge f-badge-sage">
+                                <i class="fa-solid fa-circle-check"></i> مكتمل
+                            </span>
+                        {% endif %}
+                        {% if not lesson.is_published %}
+                            <span class="f-badge f-badge-coral-solid">مسودة غير منشورة</span>
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'learning:course_detail' course.pk %}" class="btn btn-sm btn-outline-navy rounded-pill px-3">
+                        <i class="fa-solid fa-arrow-right me-1"></i> صفحة الكورس
+                    </a>
+                </div>
+
+                <!-- Video Section (Uploaded File, Direct Video URL, Embedded URL, or External Link) -->
+                {% if lesson.video_file %}
+                    <div class="mb-4">
+                        <div class="ratio ratio-16x9 rounded-4 overflow-hidden bg-navy shadow-sm">
+                            <video controls preload="metadata" class="w-100 h-100">
+                                <source src="{{ lesson.video_file.url }}">
+                                متصفحك لا يدعم تشغيل الفيديو المباشر.
+                            </video>
+                        </div>
+                    </div>
+                {% elif direct_video_url %}
+                    <div class="mb-4">
+                        <div class="ratio ratio-16x9 rounded-4 overflow-hidden bg-navy shadow-sm">
+                            <video controls preload="metadata" class="w-100 h-100">
+                                <source src="{{ direct_video_url }}">
+                                متصفحك لا يدعم تشغيل الفيديو المباشر.
+                            </video>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2 small text-muted">
+                            <span><i class="fa-solid fa-circle-play text-coral ms-1"></i> مشغل الفيديو المباشر للدرس</span>
+                            <a href="{{ lesson.video_url }}" target="_blank" rel="noopener noreferrer" class="link-navy fw-semibold">
+                                فتح الرابط في نافذة جديدة <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if embed_video_url %}
+                    <div class="mb-4">
+                        <div class="ratio ratio-16x9 rounded-4 overflow-hidden shadow-sm border bg-navy">
+                            <iframe src="{{ embed_video_url }}" title="{{ lesson.title }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                        </div>
+                        {% if lesson.video_url %}
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2 small text-muted">
+                                <span><i class="fa-brands fa-youtube text-danger ms-1"></i> فيديو تعليمي مضمّن مرتبط بموضوع الدرس</span>
+                                <a href="{{ lesson.video_url }}" target="_blank" rel="noopener noreferrer" class="fw-semibold text-navy text-decoration-none">
+                                    مشاهدة على يوتيوب <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% elif lesson.video_url and not direct_video_url %}
+                    <div class="alert alert-info d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
+                        <span><i class="fa-solid fa-video me-2"></i> يتوفر فيديو تعليمي خارجي لهذا الدرس.</span>
+                        <a href="{{ lesson.video_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-forsaty-primary rounded-pill px-3">
+                            مشاهدة الفيديو <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+                        </a>
+                    </div>
+                {% endif %}
+
+                <!-- Lesson Image -->
+                {% if lesson.image %}
+                    <div class="lesson-image-box mb-4">
+                        <img src="{{ lesson.image.url }}" alt="{{ lesson.title }}" class="img-fluid shadow-sm">
+                    </div>
+                {% endif %}
+
+                <!-- Lesson Text Content -->
+                <div class="lesson-content-body mb-4">
+                    {% if lesson.content %}
+                        {{ lesson.content|linebreaks }}
+                    {% else %}
+                        <p class="text-muted">لا يوجد نص تعليمي مضاف لهذا الدرس حتى الآن.</p>
+                    {% endif %}
+                </div>
+
+                {% if lesson.learning_objectives or lesson.prior_knowledge or lesson.practical_activity or lesson.reflection_question %}
+                    <section class="f-subcard p-4 mb-4" aria-labelledby="lesson-learning-guide">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <h2 id="lesson-learning-guide" class="h5 fw-bold mb-0"><i class="fa-solid fa-bullseye text-coral ms-2"></i>مسار التعلم في هذا الدرس</h2>
+                            <span class="small text-muted"><i class="fa-regular fa-clock ms-1"></i>{{ lesson.estimated_minutes }} دقيقة تقريبًا</span>
+                        </div>
+                        {% if lesson.learning_objectives %}<div class="mb-3"><h3 class="h6 fw-bold">بنهاية الدرس يُتوقع أن يكون المتعلم قادرًا على:</h3><ul class="mb-0">{% for objective in lesson.get_learning_objectives_list %}<li class="mb-1">{{ objective }}</li>{% endfor %}</ul></div>{% endif %}
+                        {% if lesson.prior_knowledge %}<div class="mb-3"><h3 class="h6 fw-bold">اربط بخبرتك السابقة</h3><p class="mb-0">{{ lesson.prior_knowledge|linebreaksbr }}</p></div>{% endif %}
+                        {% if lesson.practical_activity %}
+                            <div class="mb-3">
+                                <h3 class="h6 fw-bold"><i class="fa-solid fa-hammer ms-1"></i>نشاط تطبيقي</h3>
+                                <p class="mb-2">{{ lesson.practical_activity|linebreaksbr }}</p>
+                                {% if lesson_assignments %}
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mt-2 pt-2 border-top">
+                                        <span class="small fw-semibold text-navy"><i class="fa-solid fa-file-arrow-up text-coral ms-1"></i>تسليم النشاط والتطبيق العملي:</span>
+                                        {% for item in lesson_assignments %}
+                                            <a href="{% url 'assignments:assignment_detail' item.pk %}" class="btn btn-sm btn-outline-navy rounded-pill px-3">
+                                                {{ item.title }} <i class="fa-solid fa-arrow-left ms-1"></i>
+                                            </a>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                        {% if lesson.reflection_question %}<div><h3 class="h6 fw-bold"><i class="fa-regular fa-lightbulb ms-1"></i>فكّر وناقش</h3><p class="mb-0">{{ lesson.reflection_question|linebreaksbr }}</p></div>{% endif %}
+                    </section>
+                {% endif %}
+
+                <!-- Links & Resources -->
+                {% if resources_list %}
+                    <div class="pt-4 border-top mb-4">
+                        <h5 class="fw-bold mb-3">
+                            <i class="fa-solid fa-link text-coral me-2"></i> الروابط والمصادر التعليمية
+                        </h5>
+                        <div class="d-flex flex-column gap-2">
+                            {% for res in resources_list %}
+                                <div class="resource-item">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="fa-solid fa-bookmark text-sage-ink"></i>
+                                        <span class="fw-semibold">{{ res.label }}</span>
+                                    </div>
+                                    {% if res.url %}
+                                        <a href="{{ res.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-navy rounded-pill px-3">
+                                            فتح المصدر <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Mark as Completed + Prev / Next Navigation -->
+                <div class="pt-4 border-top d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3">
+                    <div>
+                        {% if user.is_authenticated %}
+                            <form method="post" action="{% url 'learning:toggle_lesson_complete' course.pk lesson.pk %}" class="m-0">
+                                {% csrf_token %}
+                                {% if is_lesson_completed %}
+                                    <button type="submit" class="btn f-btn-sage rounded-pill px-4 fw-bold">
+                                        <i class="fa-solid fa-circle-check me-2"></i> تم إكمال الدرس (اضغط للإلغاء)
+                                    </button>
+                                {% else %}
+                                    <button type="submit" class="btn btn-forsaty-accent rounded-pill px-4 fw-bold">
+                                        <i class="fa-regular fa-circle-check me-2"></i> تحديد الدرس كمكتمل
+                                    </button>
+                                {% endif %}
+                            </form>
+                        {% else %}
+                            <a href="{% url 'accounts_app:login' %}?next={{ request.path }}" class="btn btn-outline-navy rounded-pill px-4">
+                                <i class="fa-solid fa-right-to-bracket me-1"></i> سجل الدخول لحفظ تقدمك
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-between justify-content-md-end">
+                        {% if prev_lesson %}
+                            <a href="{% url 'learning:lesson_detail' course.pk prev_lesson.pk %}" class="btn btn-outline-navy rounded-pill px-3">
+                                <i class="fa-solid fa-arrow-right me-1"></i> الدرس السابق
+                            </a>
+                        {% endif %}
+                        {% if next_lesson %}
+                            <a href="{% url 'learning:lesson_detail' course.pk next_lesson.pk %}" class="btn btn-forsaty-primary rounded-pill px-4">
+                                الدرس التالي <i class="fa-solid fa-arrow-left ms-1"></i>
+                            </a>
+                        {% else %}
+                            <a href="{% url 'learning:course_detail' course.pk %}" class="btn f-btn-sage rounded-pill px-4 fw-bold">
+                                العودة لصفحة الكورس
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course Lessons Sidebar -->
+        <aside class="col-lg-4">
+            <div class="lesson-sidebar">
+                <div class="learning-card p-4 mb-3" style="border-top: 3px solid var(--f-sage-ink);">
+                    <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                        <h6 class="fw-bold mb-0">{{ course.title }}</h6>
+                        <span class="f-badge f-badge-sage tabular-nums">{{ progress.percentage }}%</span>
+                    </div>
+                    <div class="f-progress-track mb-2">
+                        <div class="f-progress-fill {% if progress.percentage == 100 %}sage{% endif %}" style="width: {{ progress.percentage }}%;"></div>
+                    </div>
+                    <div class="small text-muted tabular-nums">
+                        أنجزت {{ progress.completed }} من أصل {{ progress.total }} درس
+                    </div>
+                </div>
+
+                <div class="learning-card p-3">
+                    <h6 class="fw-bold px-2 mb-3">
+                        <i class="fa-solid fa-list-ul text-coral me-1"></i> قائمة دروس الكورس
+                    </h6>
+                    <div class="d-flex flex-column">
+                        {% for item in sidebar_lessons %}
+                            <a href="{% url 'learning:lesson_detail' course.pk item.pk %}"
+                               class="sidebar-lesson-link {% if item.pk == lesson.pk %}active{% endif %}">
+                                <span class="lesson-order-badge {% if item.id in completed_lesson_ids %}completed{% endif %}" style="width: 30px; height: 30px; font-size: 0.8rem;">
+                                    {% if item.id in completed_lesson_ids %}
+                                        <i class="fa-solid fa-check"></i>
+                                    {% else %}
+                                        {{ item.order }}
+                                    {% endif %}
+                                </span>
+                                <span class="small flex-grow-1">{{ item.title }}</span>
+                                {% if not item.is_published %}
+                                    <span class="f-badge f-badge-ivory" style="font-size: 0.65rem;">مسودة</span>
+                                {% endif %}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

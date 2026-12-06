@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if is_edit %}تعديل اختبار{% else %}إنشاء اختبار جديد{% endif %} | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/assessments.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="assessment-card p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom flex-wrap gap-2">
+                    <div>
+                        <span class="f-badge f-badge-sage mb-2">
+                            إدارة الاختبارات للمعلم
+                        </span>
+                        <h2 class="h3 fw-bold mb-0">
+                            {% if is_edit %}تعديل اختبار: {{ quiz.title }}{% else %}إنشاء اختبار جديد{% endif %}
+                        </h2>
+                    </div>
+                    <a href="{% url 'assessments:manage_quizzes' %}" class="btn btn-outline-navy rounded-pill px-3">
+                        <i class="fa-solid fa-arrow-right me-1"></i> العودة لإدارة الاختبارات
+                    </a>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="{{ form.title.id_for_label }}" class="form-label">
+                                {{ form.title.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <div class="text-danger small mt-1">{{ form.title.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.course.id_for_label }}" class="form-label">{{ form.course.label }}</label>
+                            {{ form.course }}
+                            {% if form.course.errors %}
+                                <div class="text-danger small mt-1">{{ form.course.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.lesson.id_for_label }}" class="form-label">{{ form.lesson.label }}</label>
+                            {{ form.lesson }}
+                            {% if form.lesson.errors %}
+                                <div class="text-danger small mt-1">{{ form.lesson.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">{{ form.description.label }}</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger small mt-1">{{ form.description.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="{{ form.total_marks.id_for_label }}" class="form-label">
+                                {{ form.total_marks.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.total_marks }}
+                            {% if form.total_marks.errors %}
+                                <div class="text-danger small mt-1">{{ form.total_marks.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="{{ form.pass_mark.id_for_label }}" class="form-label">
+                                {{ form.pass_mark.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.pass_mark }}
+                            {% if form.pass_mark.errors %}
+                                <div class="text-danger small mt-1">{{ form.pass_mark.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="{{ form.time_limit_minutes.id_for_label }}" class="form-label">
+                                {{ form.time_limit_minutes.label }}
+                            </label>
+                            {{ form.time_limit_minutes }}
+                            {% if form.time_limit_minutes.errors %}
+                                <div class="text-danger small mt-1">{{ form.time_limit_minutes.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="f-subcard p-3 mt-1">
+                                <div class="form-check form-switch m-0">
+                                    {{ form.allow_retake }}
+                                    <label class="form-check-label fw-semibold" for="{{ form.allow_retake.id_for_label }}">
+                                        {{ form.allow_retake.label }}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6" id="maxAttemptsWrapper">
+                            <label for="{{ form.max_attempts.id_for_label }}" class="form-label">
+                                {{ form.max_attempts.label }}
+                            </label>
+                            {{ form.max_attempts }}
+                            <div class="form-text">أدخل 2 فأكثر لتحديد عدد المحاولات، أو 0 لمحاولات غير محدودة عند تفعيل إعادة المحاولة.</div>
+                            {% if form.max_attempts.errors %}
+                                <div class="text-danger small mt-1">{{ form.max_attempts.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <div class="f-subcard p-3 mt-1">
+                                <div class="form-check form-switch m-0">
+                                    {{ form.is_active }}
+                                    <label class="form-check-label fw-semibold" for="{{ form.is_active.id_for_label }}">
+                                        {{ form.is_active.label }}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a href="{% url 'assessments:manage_quizzes' %}" class="btn btn-outline-navy rounded-pill px-4">إلغاء</a>
+                        <button type="submit" class="btn btn-forsaty-primary rounded-pill px-4 fw-bold">
+                            <i class="fa-solid fa-floppy-disk me-2"></i>
+                            {% if is_edit %}حفظ التعديلات{% else %}حفظ الاختبار{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const retakeCheckbox = document.getElementById('{{ form.allow_retake.id_for_label }}');
+    const maxAttemptsInput = document.getElementById('{{ form.max_attempts.id_for_label }}');
+    const maxAttemptsWrapper = document.getElementById('maxAttemptsWrapper');
+    if (!retakeCheckbox || !maxAttemptsInput || !maxAttemptsWrapper) return;
+
+    function syncRetakeState() {
+        const enabled = retakeCheckbox.checked;
+        maxAttemptsInput.readOnly = !enabled;
+        maxAttemptsWrapper.style.opacity = enabled ? '1' : '0.6';
+        if (!enabled) {
+            maxAttemptsInput.value = '1';
+        }
+    }
+
+    retakeCheckbox.addEventListener('change', syncRetakeState);
+    syncRetakeState();
+});
+</script>
+{% endblock %}

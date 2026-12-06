@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ assignment.title }} | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/assignments.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container position-relative" style="z-index: 1;">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">الرئيسية</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'assignments:assignment_list' %}">التكليفات</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ assignment.title }}</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <a href="{% url 'learning:course_detail' assignment.course.pk %}" class="f-badge f-badge-sage text-decoration-none">
+                        <i class="fa-solid fa-graduation-cap"></i> {{ assignment.course.title }}
+                    </a>
+                    {% if assignment.lesson %}
+                        <a href="{% url 'learning:lesson_detail' assignment.course.pk assignment.lesson.pk %}" class="f-badge f-badge-ivory text-decoration-none">
+                            <i class="fa-solid fa-book-open"></i> {{ assignment.lesson.title }}
+                        </a>
+                    {% endif %}
+                    {% if not assignment.is_published %}
+                        <span class="f-badge f-badge-coral-solid">مسودة (غير منشور)</span>
+                    {% endif %}
+                </div>
+                <h1 class="h2 fw-bold mb-1">{{ assignment.title }}</h1>
+                <p class="page-banner-lead mb-0 tabular-nums">
+                    المدرب: {{ assignment.course.instructor.get_full_name|default:assignment.course.instructor.username }}
+                    &bull; الدرجة النهائية: {{ assignment.max_score }} درجة
+                </p>
+            </div>
+
+            {% if is_manager %}
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{% url 'assignments:assignment_submissions' assignment.pk %}" class="btn btn-forsaty-accent rounded-pill px-4 fw-bold">
+                        <i class="fa-solid fa-inbox me-1"></i> تسليمات الطلاب
+                    </a>
+                    <a href="{% url 'assignments:assignment_edit' assignment.pk %}" class="btn btn-hero-outline-light rounded-pill px-3">
+                        <i class="fa-solid fa-pen me-1"></i> تعديل
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Assignment Details & Instructions -->
+            <div class="col-lg-7">
+                <div class="assignment-card p-4 p-md-5 mb-4">
+                    <h4 class="fw-bold mb-3">
+                        <i class="fa-solid fa-file-lines text-coral me-2"></i> تفاصيل المطلوب
+                    </h4>
+                    <div class="mb-4" style="line-height: 1.9;">
+                        {{ assignment.description|linebreaks }}
+                    </div>
+
+                    {% if assignment.instructions %}
+                        <hr class="my-4">
+                        <h5 class="fw-bold mb-3">
+                            <i class="fa-solid fa-list-check text-sage-ink me-2"></i> تعليمات وخطوات التنفيذ
+                        </h5>
+                        <div class="p-3 f-subcard" style="line-height: 1.85;">
+                            {{ assignment.instructions|linebreaks }}
+                        </div>
+                    {% endif %}
+
+                    {% if assignment.attachment %}
+                        <hr class="my-4">
+                        <h5 class="fw-bold mb-3">
+                            <i class="fa-solid fa-paperclip text-coral me-2"></i> ملف تعليمي مرفق
+                        </h5>
+                        {% if has_assignment_attachment %}
+                            <div class="attachment-chip">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="fa-solid fa-file-arrow-down text-navy fs-5"></i>
+                                    <span class="fw-semibold" dir="ltr">{{ assignment_attachment_name }}</span>
+                                </div>
+                                <a href="{{ assignment.attachment.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-forsaty-primary rounded-pill px-3">
+                                    تحميل الملف <i class="fa-solid fa-download ms-1"></i>
+                                </a>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-warning mb-0 small">الملف المرفق غير متوفر حالياً.</div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Submission Status & Actions -->
+            <div class="col-lg-5">
+                <div class="assignment-card p-4 mb-4">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fa-solid fa-circle-info text-coral me-2"></i> معلومات الموعد والتسليم
+                    </h5>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small mb-4 tabular-nums">
+                        <li class="d-flex justify-content-between border-bottom pb-2">
+                            <span class="text-muted">الدرجة القصوى</span>
+                            <span class="fw-bold">{{ assignment.max_score }} درجة</span>
+                        </li>
+                        <li class="d-flex justify-content-between border-bottom pb-2">
+                            <span class="text-muted">آخر موعد للتسليم</span>
+                            <span class="fw-bold {% if is_overdue %}text-danger{% endif %}">
+                                {% if assignment.due_date %}{{ assignment.due_date|date:"Y/m/d H:i" }}{% else %}مفتوح{% endif %}
+                            </span>
+                        </li>
+                        <li class="d-flex justify-content-between">
+                            <span class="text-muted">التسليم المتأخر</span>
+                            <span class="fw-semibold">
+                                {% if assignment.allow_late_submission %}مسموح (يُسجّل كمتأخر){% else %}غير مسموح بعد الموعد{% endif %}
+                            </span>
+                        </li>
+                    </ul>
+
+                    {% if user.is_authenticated %}
+                        {% if submission %}
+                            <div class="p-3 f-subcard mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small text-muted">حالة تسليمك</span>
+                                    {% if submission.is_graded %}
+                                        <span class="f-badge f-badge-sage">تم التصحيح</span>
+                                    {% elif submission.is_late %}
+                                        <span class="f-badge f-badge-warning">متأخر</span>
+                                    {% else %}
+                                        <span class="f-badge f-badge-navy">تم التسليم</span>
+                                    {% endif %}
+                                </div>
+                                <div class="small text-muted tabular-nums">
+                                    تاريخ التسليم: <strong>{{ submission.submitted_at|date:"Y/m/d H:i" }}</strong>
+                                </div>
+                                {% if submission.is_graded %}
+                                    <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center tabular-nums">
+                                        <span class="fw-bold text-sage-ink">الدرجة المعتمدة:</span>
+                                        <span class="fs-5 fw-bold text-sage-ink">{{ submission.grade }} / {{ assignment.max_score }}</span>
+                                    </div>
+                                {% else %}
+                                    <div class="mt-2 pt-2 border-top small text-muted">
+                                        <i class="fa-solid fa-hourglass-half me-1"></i> بانتظار مراجعة واعتماد المعلم.
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'assignments:submission_result' submission.pk %}" class="btn btn-outline-navy rounded-pill fw-semibold">
+                                    <i class="fa-solid fa-eye me-1"></i> عرض تفاصيل تسليمي والنتيجة
+                                </a>
+                                {% if can_submit %}
+                                    <a href="{% url 'assignments:submit_assignment' assignment.pk %}" class="btn btn-forsaty-primary rounded-pill fw-bold">
+                                        <i class="fa-solid fa-pen-to-square me-1"></i> تعديل التسليم
+                                    </a>
+                                {% elif submit_block_reason %}
+                                    <div class="alert alert-info small text-center mb-0 mt-1">
+                                        {{ submit_block_reason }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <div class="alert {% if is_overdue %}alert-danger{% else %}alert-info{% endif %} small mb-3">
+                                {% if is_overdue %}
+                                    <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                                    الحالة: <strong>متأخر — لم تقم بالتسليم بعد.</strong>
+                                {% else %}
+                                    <i class="fa-regular fa-clock me-1"></i>
+                                    الحالة: <strong>لم يسلّم بعد.</strong>
+                                {% endif %}
+                            </div>
+
+                            {% if can_submit %}
+                                <div class="d-grid">
+                                    <a href="{% url 'assignments:submit_assignment' assignment.pk %}" class="btn btn-forsaty-accent btn-lg rounded-pill fw-bold">
+                                        <i class="fa-solid fa-upload me-2"></i> تسليم الواجب الآن
+                                    </a>
+                                </div>
+                            {% else %}
+                                <div class="alert alert-danger small text-center mb-0">
+                                    <i class="fa-solid fa-lock me-1"></i> {{ submit_block_reason }}
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                    {% else %}
+                        <div class="d-grid">
+                            <a href="{% url 'accounts_app:login' %}?next={{ request.path }}" class="btn btn-forsaty-primary btn-lg rounded-pill fw-bold">
+                                <i class="fa-solid fa-right-to-bracket me-2"></i> سجّل الدخول لتسليم الواجب
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

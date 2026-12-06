@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}بوابة الطالب | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="profile-header-banner student-portal mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <span class="f-badge f-badge-sage mb-2 border" style="border-color: var(--f-sage-mid) !important;">
+                    <i class="fa-solid fa-user-graduate"></i> بوابة الطالب المحمية
+                </span>
+                <h2 class="fw-bold mb-1">أهلاً بك، {{ user.get_full_name|default:user.username }}</h2>
+                <p class="text-muted mb-0">مساحة التعلم الشخصية لإدارة كورساتك واختباراتك وتكليفاتك العملية.</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{% url 'dashboard:student_dashboard' %}" class="btn btn-forsaty-accent rounded-pill px-4 fw-bold">
+                    <i class="fa-solid fa-chart-line me-1"></i> لوحة التحكم
+                </a>
+                <a href="{% url 'accounts_app:profile' %}" class="btn btn-outline-navy rounded-pill px-4">
+                    <i class="fa-solid fa-id-card me-1"></i> الملف الشخصي
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-mini-card h-100 d-flex flex-column" style="border-top: 3px solid var(--f-navy);">
+                <span class="f-kpi-icon navy mb-3"><i class="fa-solid fa-graduation-cap"></i></span>
+                <h5 class="fw-bold">الكورسات التعليمية</h5>
+                <p class="text-muted small mb-3 flex-grow-1">تصفح المسارات التدريبية وتابع تقدمك في الدروس.</p>
+                <div>
+                    <a href="{% url 'learning:course_list' %}" class="btn btn-sm btn-outline-navy rounded-pill px-3">الانتقال للكورسات</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-mini-card h-100 d-flex flex-column" style="border-top: 3px solid var(--f-sage-ink);">
+                <span class="f-kpi-icon sage mb-3"><i class="fa-solid fa-clipboard-check"></i></span>
+                <h5 class="fw-bold">الاختبارات التقييمية</h5>
+                <p class="text-muted small mb-3 flex-grow-1">اختبر مهاراتك في ريادة الأعمال وإدارة المشروعات.</p>
+                <div>
+                    <a href="{% url 'assessments:quiz_list' %}" class="btn btn-sm f-btn-sage rounded-pill px-3">الانتقال للاختبارات</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-mini-card h-100 d-flex flex-column" style="border-top: 3px solid var(--f-coral);">
+                <span class="f-kpi-icon coral mb-3"><i class="fa-solid fa-tasks"></i></span>
+                <h5 class="fw-bold">التكليفات العملية</h5>
+                <p class="text-muted small mb-3 flex-grow-1">اعرض التكليفات المطلوبة وقم برفع حلولك ومشاريعك.</p>
+                <div>
+                    <a href="{% url 'assignments:assignment_list' %}" class="btn btn-sm btn-forsaty-accent rounded-pill px-3">الانتقال للتكليفات</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-mini-card h-100 d-flex flex-column" style="border-top: 3px solid var(--f-navy);">
+                <span class="f-kpi-icon ivory mb-3"><i class="fa-solid fa-comments"></i></span>
+                <h5 class="fw-bold">منتدى النقاش</h5>
+                <p class="text-muted small mb-3 flex-grow-1">شارك أفكارك واستفساراتك مع المدربين ورواد الأعمال.</p>
+                <div>
+                    <a href="{% url 'forum:topic_list' %}" class="btn btn-sm btn-forsaty-primary rounded-pill px-3">الانتقال للمنتدى</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

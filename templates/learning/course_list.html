@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}الكورسات التعليمية | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/learning.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Page Banner -->
+<section class="page-banner">
+    <div class="container position-relative" style="z-index: 1;">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">الرئيسية</a></li>
+                <li class="breadcrumb-item active" aria-current="page">الكورسات</li>
+            </ol>
+        </nav>
+
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <div class="page-banner-eyebrow">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>المسارات والكورسات التعليمية</span>
+                </div>
+                <h1 class="h2 fw-bold mb-2">اكتشف كورسات ريادة الأعمال وإدارة المشروعات</h1>
+                <p class="page-banner-lead mb-0">
+                    تعلّم خطوة بخطوة عبر دروس عملية منظمة، فيديوهات ومصادر تطبيقية، مع متابعة مستمرة لتقدمك.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                {% if can_manage_courses %}
+                    <a href="{% url 'learning:manage_courses' %}" class="btn btn-forsaty-accent fw-bold px-4 py-2 rounded-pill">
+                        <i class="fa-solid fa-chalkboard-user me-2"></i> إدارة الكورسات (للمعلم)
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <!-- Search & Level Filter -->
+        <div class="f-filter-bar mb-4">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label for="courseSearch" class="form-label small text-muted">ابحث عن كورس</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="courseSearch" name="q" value="{{ query }}" class="form-control" placeholder="اكتب اسم الكورس أو كلمة مفتاحية...">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="levelFilter" class="form-label small text-muted">مستوى الكورس</label>
+                    <select id="levelFilter" name="level" class="form-select">
+                        <option value="">جميع المستويات</option>
+                        {% for value, label in level_choices %}
+                            <option value="{{ value }}" {% if level_filter == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-forsaty-primary flex-grow-1 rounded-pill">
+                        <i class="fa-solid fa-filter me-1"></i> تصفية
+                    </button>
+                    {% if query or level_filter %}
+                        <a href="{% url 'learning:course_list' %}" class="btn btn-outline-navy rounded-pill">إعادة</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <!-- Courses Grid -->
+        {% if courses %}
+            <div class="row g-4">
+                {% for course in courses %}
+                    <div class="col-lg-4 col-md-6">
+                        <article class="course-grid-card">
+                            <div class="course-thumb-wrap">
+                                {% if course.thumbnail %}
+                                    <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="course-thumb-img">
+                                {% else %}
+                                    <img src="{% static 'images/course-default-cover.jpg' %}" alt="{{ course.title }}" class="course-thumb-img">
+                                {% endif %}
+                                <span class="course-level-pill level-{{ course.level }}">
+                                    <i class="fa-solid fa-signal me-1"></i> {{ course.get_level_display }}
+                                </span>
+                            </div>
+
+                            <div class="p-4 d-flex flex-column flex-grow-1">
+                                <h3 class="h5 fw-bold mb-2">{{ course.title }}</h3>
+                                <p class="text-muted small mb-3 flex-grow-1" style="line-height: 1.8;">
+                                    {{ course.get_short_description }}
+                                </p>
+
+                                {% if user.is_authenticated and course.user_progress.total > 0 %}
+                                    <div class="mb-3 f-subcard p-2 px-3">
+                                        <div class="d-flex justify-content-between small mb-1">
+                                            <span class="text-muted">تقدمك في الكورس</span>
+                                            <span class="fw-bold text-navy tabular-nums">{{ course.user_progress.percentage }}%</span>
+                                        </div>
+                                        <div class="f-progress-track" style="height: 7px;">
+                                            <div class="f-progress-fill {% if course.user_progress.percentage == 100 %}sage{% endif %}" style="width: {{ course.user_progress.percentage }}%;"></div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                                <div class="d-flex align-items-center justify-content-between pt-3 border-top mt-auto gap-2">
+                                    <div class="small text-muted d-flex flex-wrap align-items-center gap-3 tabular-nums">
+                                        <span>
+                                            <i class="fa-solid fa-layer-group text-coral me-1"></i>
+                                            {{ course.published_lessons_count }} درس
+                                        </span>
+                                        <span>
+                                            <i class="fa-solid fa-user-tie text-navy me-1"></i>
+                                            {{ course.instructor.get_full_name|default:course.instructor.username }}
+                                        </span>
+                                    </div>
+                                    <a href="{% url 'learning:course_detail' course.pk %}" class="btn btn-forsaty-primary btn-sm rounded-pill px-3">
+                                        عرض الكورس <i class="fa-solid fa-arrow-left ms-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="f-empty-state">
+                <div class="f-empty-icon"><i class="fa-solid fa-book-open"></i></div>
+                <h4 class="fw-bold mb-2">لا توجد كورسات مطابقة حالياً</h4>
+                <p class="text-muted mb-4">جرّب تغيير كلمات البحث أو المستوى، أو تواصل مع المعلم لإضافة كورسات جديدة.</p>
+                {% if can_manage_courses %}
+                    <a href="{% url 'learning:course_create' %}" class="btn btn-forsaty-primary rounded-pill px-4">
+                        <i class="fa-solid fa-plus me-1"></i> إضافة كورس جديد
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}إدارة الكورسات والدروس | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/learning.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container position-relative" style="z-index: 1;">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="page-banner-eyebrow">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <span>استوديو المعلم لإدارة المحتوى</span>
+                </div>
+                <h1 class="h2 fw-bold mb-1">إدارة الكورسات والدروس</h1>
+                <p class="page-banner-lead mb-0">أضف كورساتك، نظّم الدروس، ارفع الصور والفيديوهات، وتحكم في النشر.</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{% url 'learning:course_list' %}" class="btn btn-hero-outline-light rounded-pill px-4">
+                    <i class="fa-solid fa-eye me-1"></i> عرض الكورسات
+                </a>
+                <a href="{% url 'learning:course_create' %}" class="btn btn-forsaty-accent rounded-pill px-4 fw-bold">
+                    <i class="fa-solid fa-plus me-1"></i> إضافة كورس جديد
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <!-- Stats Row -->
+        <div class="row g-3 mb-4 tabular-nums">
+            <div class="col-6 col-lg-3">
+                <div class="f-kpi-card d-flex align-items-center gap-3">
+                    <span class="f-kpi-icon navy"><i class="fa-solid fa-graduation-cap"></i></span>
+                    <div>
+                        <div class="text-muted small">إجمالي الكورسات</div>
+                        <div class="fs-3 fw-bold text-navy">{{ stats.total }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="f-kpi-card d-flex align-items-center gap-3">
+                    <span class="f-kpi-icon sage"><i class="fa-solid fa-circle-check"></i></span>
+                    <div>
+                        <div class="text-muted small">الكورسات المنشورة</div>
+                        <div class="fs-3 fw-bold text-sage-ink">{{ stats.published }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="f-kpi-card d-flex align-items-center gap-3">
+                    <span class="f-kpi-icon warning"><i class="fa-solid fa-file-pen"></i></span>
+                    <div>
+                        <div class="text-muted small">المسودات (غير منشور)</div>
+                        <div class="fs-3 fw-bold">{{ stats.drafts }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="f-kpi-card d-flex align-items-center gap-3">
+                    <span class="f-kpi-icon coral"><i class="fa-solid fa-layer-group"></i></span>
+                    <div>
+                        <div class="text-muted small">إجمالي الدروس</div>
+                        <div class="fs-3 fw-bold text-coral">{{ stats.lessons }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Courses Table -->
+        <div class="learning-card p-4">
+            {% if courses %}
+                <div class="f-table-wrap">
+                    <div class="table-responsive">
+                        <table class="table f-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>الكورس</th>
+                                    <th>المستوى</th>
+                                    <th>الدروس</th>
+                                    <th>الحالة</th>
+                                    <th>المدرب</th>
+                                    <th class="text-center">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for course in courses %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-3">
+                                                {% if course.thumbnail %}
+                                                    <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="rounded-3 border" style="width: 58px; height: 44px; object-fit: cover;">
+                                                {% else %}
+                                                    <div class="rounded-3 bg-ivory text-navy d-flex align-items-center justify-content-center border" style="width: 58px; height: 44px;">
+                                                        <i class="fa-solid fa-graduation-cap"></i>
+                                                    </div>
+                                                {% endif %}
+                                                <div>
+                                                    <a href="{% url 'learning:course_detail' course.pk %}" class="fw-bold text-navy text-decoration-none">
+                                                        {{ course.title }}
+                                                    </a>
+                                                    <div class="small text-muted">{{ course.get_short_description|truncatechars:60 }}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="f-badge f-badge-ivory">{{ course.get_level_display }}</span>
+                                        </td>
+                                        <td class="tabular-nums">
+                                            <span class="fw-semibold">{{ course.total_lessons }} درس</span>
+                                        </td>
+                                        <td>
+                                            {% if course.is_published %}
+                                                <span class="f-badge f-badge-sage">منشور</span>
+                                            {% else %}
+                                                <span class="f-badge f-badge-ivory">مسودة</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="small text-muted">
+                                            {{ course.instructor.get_full_name|default:course.instructor.username }}
+                                        </td>
+                                        <td>
+                                            <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                                <a href="{% url 'learning:manage_lessons' course.pk %}" class="btn btn-sm btn-outline-navy rounded-pill px-3">
+                                                    <i class="fa-solid fa-list-ol me-1"></i> الدروس
+                                                </a>
+                                                <a href="{% url 'learning:course_edit' course.pk %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                                                    <i class="fa-solid fa-pen me-1"></i> تعديل
+                                                </a>
+                                                <form method="post" action="{% url 'learning:course_toggle_publish' course.pk %}" class="m-0">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm {% if course.is_published %}btn-outline-warning text-dark{% else %}f-btn-sage{% endif %} rounded-pill px-3">
+                                                        {% if course.is_published %}إلغاء النشر{% else %}نشر{% endif %}
+                                                    </button>
+                                                </form>
+                                                <a href="{% url 'learning:course_delete' course.pk %}" class="btn btn-sm btn-outline-danger rounded-pill px-3" aria-label="حذف">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% else %}
+                <div class="f-empty-state border-0">
+                    <div class="f-empty-icon"><i class="fa-solid fa-folder-plus"></i></div>
+                    <h4 class="fw-bold mb-2">لا توجد كورسات مضافة بعد</h4>
+                    <p class="text-muted mb-4">ابدأ بإنشاء أول كورس لك وأضف الدروس والمحتوى التعليمي.</p>
+                    <a href="{% url 'learning:course_create' %}" class="btn btn-forsaty-primary rounded-pill px-4 fw-bold">
+                        <i class="fa-solid fa-plus me-1"></i> إضافة كورس جديد
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

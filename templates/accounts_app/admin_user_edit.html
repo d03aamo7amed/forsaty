@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}تعديل صلاحيات المستخدم | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="profile-card p-4 p-md-5">
+                <div class="mb-4 pb-3 border-bottom">
+                    <span class="f-badge f-badge-coral mb-2">إدارة الصلاحيات</span>
+                    <h4 class="fw-bold mb-1">تعديل حساب: {{ target_user.get_full_name|default:target_user.username }}</h4>
+                    <p class="text-muted small mb-0" dir="ltr" style="width: fit-content;">
+                        @{{ target_user.username }} &bull; {{ target_user.email }}
+                    </p>
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.role.id_for_label }}" class="form-label">
+                            {{ form.role.label }}
+                        </label>
+                        {{ form.role }}
+                        {% if form.role.errors %}
+                            <div class="text-danger small mt-1">{{ form.role.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="f-subcard p-3 mb-4">
+                        <div class="form-check form-switch m-0">
+                            {{ form.is_active }}
+                            <label class="form-check-label fw-semibold" for="{{ form.is_active.id_for_label }}">
+                                {{ form.is_active.label }}
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between pt-3 border-top flex-wrap gap-2">
+                        <a href="{% url 'accounts_app:admin_panel' %}" class="btn btn-outline-navy rounded-pill px-4">
+                            العودة لإدارة الحسابات
+                        </a>
+                        <button type="submit" class="btn btn-forsaty-primary rounded-pill px-4 fw-bold">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> حفظ التغييرات
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

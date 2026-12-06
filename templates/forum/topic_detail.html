@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ topic.title }} | منتدى فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/forum.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container position-relative" style="z-index: 1;">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">الرئيسية</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'forum:topic_list' %}">منتدى النقاش</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ topic.title|truncatechars:45 }}</li>
+            </ol>
+        </nav>
+
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    {% if topic.is_pinned %}
+                        <span class="f-badge f-badge-coral-solid">
+                            <i class="fa-solid fa-thumbtack"></i> موضوع مثبت
+                        </span>
+                    {% endif %}
+                    {% if topic.is_closed %}
+                        <span class="f-badge f-badge-danger">
+                            <i class="fa-solid fa-lock"></i> نقاش مغلق
+                        </span>
+                    {% else %}
+                        <span class="f-badge f-badge-sage">
+                            <i class="fa-solid fa-circle-dot"></i> نقاش مفتوح
+                        </span>
+                    {% endif %}
+                    {% if topic.course %}
+                        <a href="{% url 'learning:course_detail' topic.course.pk %}" class="f-badge f-badge-ivory text-decoration-none">
+                            <i class="fa-solid fa-graduation-cap"></i> {{ topic.course.title }}
+                        </a>
+                    {% else %}
+                        <span class="f-badge f-badge-ivory">
+                            <i class="fa-solid fa-globe"></i> مناقشة عامة
+                        </span>
+                    {% endif %}
+                </div>
+
+                <h1 class="h2 fw-bold mb-2">{{ topic.title }}</h1>
+                <div class="text-white-50 small d-flex flex-wrap gap-3 tabular-nums">
+                    <span>
+                        <i class="fa-solid fa-user me-1"></i>
+                        {{ topic.creator.get_full_name|default:topic.creator.username }} ({{ topic.creator.get_role_display }})
+                    </span>
+                    <span>
+                        <i class="fa-regular fa-calendar me-1"></i>
+                        {{ topic.created_at|date:"Y/m/d H:i" }}
+                    </span>
+                    <span>
+                        <i class="fa-regular fa-comment-dots me-1"></i>
+                        {{ replies_count }} رد
+                    </span>
+                </div>
+            </div>
+
+            <!-- Topic Actions -->
+            <div class="d-flex flex-wrap gap-2">
+                {% if can_moderate %}
+                    <form method="post" action="{% url 'forum:topic_toggle_pin' topic.pk %}" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-hero-outline-light rounded-pill px-3">
+                            <i class="fa-solid fa-thumbtack me-1"></i>
+                            {% if topic.is_pinned %}إلغاء التثبيت{% else %}تثبيت{% endif %}
+                        </button>
+                    </form>
+                    <form method="post" action="{% url 'forum:topic_toggle_close' topic.pk %}" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-hero-outline-light rounded-pill px-3">
+                            <i class="fa-solid {% if topic.is_closed %}fa-lock-open{% else %}fa-lock{% endif %} me-1"></i>
+                            {% if topic.is_closed %}إعادة فتح النقاش{% else %}إغلاق النقاش{% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+                {% if can_edit %}
+                    <a href="{% url 'forum:topic_edit' topic.pk %}" class="btn btn-sm btn-forsaty-accent rounded-pill px-3 fw-semibold">
+                        <i class="fa-solid fa-pen me-1"></i> تعديل
+                    </a>
+                {% endif %}
+                {% if can_delete %}
+                    <a href="{% url 'forum:topic_delete' topic.pk %}" class="btn btn-sm btn-danger rounded-pill px-3">
+                        <i class="fa-solid fa-trash me-1"></i> حذف
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Original Topic Body -->
+                <div class="forum-card p-4 p-md-5 mb-4" style="border-top: 3px solid var(--f-navy);">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pb-3 mb-3 border-bottom">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="forum-avatar-badge {% if topic.creator.is_platform_admin %}admin{% elif topic.creator.is_teacher %}teacher{% endif %}">
+                                {{ topic.creator.first_name|default:topic.creator.username|slice:":1"|upper }}
+                            </div>
+                            <div>
+                                <div class="fw-bold">{{ topic.creator.get_full_name|default:topic.creator.username }}</div>
+                                <div class="small text-muted">
+                                    <span class="f-badge f-badge-ivory">{{ topic.creator.get_role_display }}</span>
+                                    &bull; <span class="tabular-nums">نُشر في {{ topic.created_at|date:"Y/m/d H:i" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="{% url 'forum:topic_list' %}" class="btn btn-sm btn-outline-navy rounded-pill px-3">
+                            <i class="fa-solid fa-arrow-right me-1"></i> العودة للمنتدى
+                        </a>
+                    </div>
+
+                    <div class="forum-content-body">
+                        {{ topic.content|linebreaks }}
+                    </div>
+                </div>
+
+                <!-- Replies List -->
+                <div class="mb-4">
+                    <h4 class="fw-bold mb-3">
+                        <i class="fa-solid fa-comments text-coral me-2"></i>
+                        الردود والمشاركات (<span class="tabular-nums">{{ replies_count }}</span>)
+                    </h4>
+
+                    {% if replies %}
+                        <div class="d-flex flex-column gap-3">
+                            {% for item in replies %}
+                                {% with rep=item.obj %}
+                                <div class="forum-reply-card" id="reply-{{ rep.pk }}">
+                                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="forum-avatar-badge {% if rep.author.is_platform_admin %}admin{% elif rep.author.is_teacher %}teacher{% endif %}" style="width: 40px; height: 40px; font-size: 0.92rem;">
+                                                {{ rep.author.first_name|default:rep.author.username|slice:":1"|upper }}
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold small">
+                                                    {{ rep.author.get_full_name|default:rep.author.username }}
+                                                    <span class="f-badge f-badge-ivory ms-1">{{ rep.author.get_role_display }}</span>
+                                                    {% if rep.author_id == topic.creator_id %}
+                                                        <span class="f-badge f-badge-sage ms-1">صاحب الموضوع</span>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="text-muted tabular-nums" style="font-size: 0.78rem;">
+                                                    {{ rep.created_at|date:"Y/m/d H:i" }}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {% if item.can_edit or item.can_delete %}
+                                            <div class="d-flex gap-1">
+                                                {% if item.can_edit %}
+                                                    <a href="{% url 'forum:reply_edit' rep.pk %}" class="btn btn-sm btn-outline-navy rounded-pill px-3">
+                                                        <i class="fa-solid fa-pen me-1"></i> تعديل
+                                                    </a>
+                                                {% endif %}
+                                                {% if item.can_delete %}
+                                                    <a href="{% url 'forum:reply_delete' rep.pk %}" class="btn btn-sm btn-outline-danger rounded-pill px-3" aria-label="حذف">
+                                                        <i class="fa-solid fa-trash"></i>
+                                                    </a>
+                                                {% endif %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="forum-content-body">
+                                        {{ rep.content|linebreaks }}
+                                    </div>
+                                </div>
+                                {% endwith %}
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="f-empty-state">
+                            <div class="f-empty-icon"><i class="fa-regular fa-comment-dots"></i></div>
+                            <p class="text-muted mb-0">لا توجد ردود على هذا الموضوع بعد. كن أول من يشارك برأيه!</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Add Reply Box -->
+                <div class="forum-card p-4" style="border-top: 3px solid var(--f-coral);">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fa-solid fa-reply text-coral me-2"></i> إضافة رد جديد
+                    </h5>
+
+                    {% if topic.is_closed %}
+                        <div class="f-subcard p-3 text-muted mb-0">
+                            <i class="fa-solid fa-lock me-2"></i>
+                            هذا النقاش مغلق حالياً ولا يمكن إضافة ردود جديدة عليه.
+                        </div>
+                    {% elif user.is_authenticated %}
+                        <form method="post" action="{% url 'forum:reply_create' topic.pk %}" novalidate>
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="{{ reply_form.content.id_for_label }}" class="form-label">
+                                    {{ reply_form.content.label }}
+                                </label>
+                                {{ reply_form.content }}
+                                {% if reply_form.content.errors %}
+                                    <div class="text-danger small mt-1">{{ reply_form.content.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" class="btn btn-forsaty-primary rounded-pill px-4 fw-bold">
+                                    <i class="fa-solid fa-paper-plane me-2"></i> نشر الرد
+                                </button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                            <p class="text-muted mb-0">سجّل دخولك للمشاركة والرد على هذا الموضوع.</p>
+                            <a href="{% url 'accounts_app:login' %}?next={{ request.path }}" class="btn btn-forsaty-primary rounded-pill px-4 fw-bold">
+                                <i class="fa-solid fa-right-to-bracket me-1"></i> تسجيل الدخول
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

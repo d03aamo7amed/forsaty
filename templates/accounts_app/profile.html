@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}الملف الشخصي | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+    <!-- Profile Banner -->
+    <div class="profile-header-banner mb-4 shadow-sm">
+        <div class="row align-items-center g-3">
+            <div class="col-md-8 d-flex align-items-center gap-3 flex-wrap">
+                {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" alt="{{ user.get_full_name|default:user.username }}" class="profile-avatar-circle">
+                {% else %}
+                    <div class="profile-avatar-circle">
+                        {{ user.first_name|default:user.username|slice:":1"|upper }}
+                    </div>
+                {% endif %}
+                <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                        <h2 class="fw-bold m-0">{{ user.get_full_name|default:user.username }}</h2>
+                        <span class="f-badge f-badge-sage">
+                            <i class="fa-solid fa-id-badge"></i> {{ user.get_role_display }}
+                        </span>
+                    </div>
+                    <p class="text-white-50 mb-1" dir="ltr" style="width: fit-content;">
+                        @{{ user.username }} &bull; {{ user.email }}
+                    </p>
+                    <small class="text-white-50 tabular-nums">
+                        <i class="fa-regular fa-calendar me-1"></i> عضو منذ: {{ user.date_joined|date:"Y/m/d" }}
+                    </small>
+                </div>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="{% url 'accounts_app:password_change' %}" class="btn btn-hero-outline-light rounded-pill px-3">
+                    <i class="fa-solid fa-key me-1"></i> تغيير كلمة المرور
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Sidebar: Read-only Account Summary & Role Portals -->
+        <div class="col-lg-4">
+            <div class="profile-card p-4 mb-4">
+                <h5 class="fw-bold mb-3">
+                    <i class="fa-solid fa-circle-info text-coral me-2"></i> بيانات الحساب
+                </h5>
+                <div class="info-list-item">
+                    <span class="text-muted small">اسم المستخدم</span>
+                    <span class="fw-semibold" dir="ltr">{{ user.username }}</span>
+                </div>
+                <div class="info-list-item">
+                    <span class="text-muted small">البريد الإلكتروني</span>
+                    <span class="fw-semibold text-break" dir="ltr">{{ user.email }}</span>
+                </div>
+                <div class="info-list-item">
+                    <span class="text-muted small">نوع الحساب</span>
+                    <span class="f-badge
+                        {% if user.is_platform_admin %}role-badge-admin
+                        {% elif user.is_teacher %}role-badge-teacher
+                        {% else %}role-badge-student{% endif %}">
+                        {{ user.get_role_display }}
+                    </span>
+                </div>
+                <div class="info-list-item">
+                    <span class="text-muted small">رقم الهاتف</span>
+                    <span class="fw-semibold" dir="ltr">{{ user.phone_number|default:"غير مضاف" }}</span>
+                </div>
+                <div class="info-list-item">
+                    <span class="text-muted small">آخر دخول</span>
+                    <span class="small text-muted tabular-nums">{{ user.last_login|date:"Y/m/d H:i"|default:"الآن" }}</span>
+                </div>
+            </div>
+
+            <!-- Role Access Shortcuts -->
+            <div class="profile-card p-4">
+                <h5 class="fw-bold mb-3">
+                    <i class="fa-solid fa-shield-halved text-sage-ink me-2"></i> الصلاحيات والبوابات
+                </h5>
+                <div class="d-grid gap-2">
+                    {% if user.is_student or user.is_platform_admin %}
+                        <a href="{% url 'accounts_app:student_area' %}" class="btn btn-outline-navy rounded-pill text-start px-3">
+                            <i class="fa-solid fa-user-graduate me-2"></i> بوابة الطالب
+                        </a>
+                    {% endif %}
+                    {% if user.is_teacher or user.is_platform_admin %}
+                        <a href="{% url 'accounts_app:teacher_area' %}" class="btn f-btn-sage rounded-pill text-start px-3">
+                            <i class="fa-solid fa-chalkboard-user me-2"></i> بوابة المعلم / المدرب
+                        </a>
+                    {% endif %}
+                    {% if user.is_platform_admin %}
+                        <a href="{% url 'accounts_app:admin_panel' %}" class="btn btn-forsaty-accent rounded-pill text-start px-3 fw-bold">
+                            <i class="fa-solid fa-users-gear me-2"></i> لوحة إدارة الحسابات
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Edit Form -->
+        <div class="col-lg-8">
+            <div class="profile-card p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                    <div>
+                        <h4 class="fw-bold mb-1">تعديل البيانات الأساسية</h4>
+                        <p class="text-muted small mb-0">يمكنك تحديث بياناتك الشخصية المسموح بها من هنا</p>
+                    </div>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.first_name.id_for_label }}" class="form-label">
+                                {{ form.first_name.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.first_name.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.last_name.id_for_label }}" class="form-label">
+                                {{ form.last_name.label }}
+                            </label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.last_name.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.email.id_for_label }}" class="form-label">
+                                {{ form.email.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="text-danger small mt-1">{{ form.email.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.phone_number.id_for_label }}" class="form-label">
+                                {{ form.phone_number.label }}
+                            </label>
+                            {{ form.phone_number }}
+                            {% if form.phone_number.errors %}
+                                <div class="text-danger small mt-1">{{ form.phone_number.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Read-only Username & Role -->
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">اسم المستخدم (غير قابل للتعديل)</label>
+                            <input type="text" class="form-control bg-ivory-soft" value="{{ user.username }}" disabled dir="ltr">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">نوع الحساب (تُحدده الإدارة)</label>
+                            <input type="text" class="form-control bg-ivory-soft" value="{{ user.get_role_display }}" disabled>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.bio.id_for_label }}" class="form-label">
+                                {{ form.bio.label }}
+                            </label>
+                            {{ form.bio }}
+                            {% if form.bio.errors %}
+                                <div class="text-danger small mt-1">{{ form.bio.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.avatar.id_for_label }}" class="form-label">
+                                {{ form.avatar.label }}
+                            </label>
+                            {{ form.avatar }}
+                            <div class="form-text">صيغ الصور المدعومة (JPG, PNG, WEBP) بحد أقصى 2 ميجابايت.</div>
+                            {% if form.avatar.errors %}
+                                <div class="text-danger small mt-1">{{ form.avatar.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a href="{% url 'core:home' %}" class="btn btn-outline-navy rounded-pill px-4">إلغاء</a>
+                        <button type="submit" class="btn btn-forsaty-primary rounded-pill px-4 fw-bold">
+                            <i class="fa-solid fa-floppy-disk me-2"></i> حفظ التعديلات
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

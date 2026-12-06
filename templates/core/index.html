@@ -1,0 +1,441 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}منصة فرصتي | Forsaty - ابدأ فكرتك واصنع فرصتك{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ============================================================
+     HERO SECTION
+============================================================ -->
+<section class="home-hero">
+    <div class="home-hero-accent-orb"></div>
+    <div class="home-hero-sage-orb"></div>
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="row align-items-center g-5">
+            <!-- Hero Copy -->
+            <div class="col-lg-6">
+                <div class="home-hero-badge">
+                    <i class="fa-solid fa-seedling"></i>
+                    <span>أكاديمية ريادة الأعمال والمشروعات الصغيرة</span>
+                </div>
+
+                <h1 class="home-hero-title">
+                    حوّل <span class="accent-word">فكرتك</span> إلى
+                    <br>مشروعٍ يصنع <span class="accent-word">فرصتك</span>
+                </h1>
+
+                <p class="home-hero-desc">
+                    منصة فرصتي (Forsaty) بيئة تعليمية تطبيقية متكاملة لرواد الأعمال وأصحاب المشروعات الصغيرة؛ تجمع بين الدروس المنهجية، الاختبارات التقييمية، التكليفات العملية، ومجتمع النقاش الريادي.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard:index' %}" class="btn btn-forsaty-accent btn-lg rounded-pill px-4 fw-bold">
+                            <i class="fa-solid fa-chart-line me-2"></i> الانتقال إلى لوحة التحكم
+                        </a>
+                        <a href="{% url 'learning:course_list' %}" class="btn btn-hero-outline-light btn-lg rounded-pill px-4">
+                            <i class="fa-solid fa-graduation-cap me-2"></i> تصفح الكورسات
+                        </a>
+                    {% else %}
+                        <a href="{% url 'accounts_app:register' %}" class="btn btn-forsaty-accent btn-lg rounded-pill px-4 fw-bold">
+                            <i class="fa-solid fa-rocket me-2"></i> ابدأ التعلم مجاناً
+                        </a>
+                        <a href="{% url 'accounts_app:login' %}" class="btn btn-hero-outline-light btn-lg rounded-pill px-4">
+                            <i class="fa-solid fa-right-to-bracket me-2"></i> تسجيل الدخول
+                        </a>
+                    {% endif %}
+                </div>
+
+                <!-- Real Database Statistics -->
+                <div class="home-hero-stats tabular-nums">
+                    <div class="home-stat-tile">
+                        <span class="stat-num coral">{{ platform_stats.published_courses }}</span>
+                        <span class="stat-label">كورس منشور</span>
+                    </div>
+                    <div class="home-stat-tile">
+                        <span class="stat-num sage">{{ platform_stats.published_lessons }}</span>
+                        <span class="stat-label">درس تعليمي</span>
+                    </div>
+                    <div class="home-stat-tile">
+                        <span class="stat-num">{{ platform_stats.active_quizzes }}</span>
+                        <span class="stat-label">اختبار تقييمي</span>
+                    </div>
+                    <div class="home-stat-tile">
+                        <span class="stat-num">{{ platform_stats.total_users }}</span>
+                        <span class="stat-label">عضو مسجل</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hero Visual -->
+            <div class="col-lg-6">
+                <div class="home-hero-visual">
+                    <div class="home-visual-frame">
+                        <img src="{% static 'images/hero-entrepreneurship.jpg' %}" alt="بيئة التعلم والتخطيط الريادي في منصة فرصتي" class="home-visual-img">
+                        <div class="home-visual-caption">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="f-badge f-badge-sage">
+                                    <i class="fa-solid fa-check-double"></i> تعلم تطبيقي متكامل
+                                </span>
+                                <span class="small text-white-50">دروس • اختبارات • تكليفات • منتدى</span>
+                            </div>
+                            <a href="{% url 'learning:course_list' %}" class="small text-coral fw-bold text-decoration-none">
+                                اكتشف المسارات <i class="fa-solid fa-arrow-left ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     ENTREPRENEURSHIP TRACKS STRIP
+============================================================ -->
+<section class="home-tracks-strip">
+    <div class="container">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <span class="small fw-bold text-muted">
+                <i class="fa-solid fa-compass text-coral me-1"></i> مجالات التأهيل الريادي:
+            </span>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="home-track-pill"><i class="fa-solid fa-lightbulb text-coral"></i> توليد الأفكار واختبارها</span>
+                <span class="home-track-pill"><i class="fa-solid fa-magnifying-glass-chart text-navy"></i> دراسة السوق والمنافسين</span>
+                <span class="home-track-pill"><i class="fa-solid fa-sitemap text-sage-ink"></i> نموذج العمل التجاري</span>
+                <span class="home-track-pill"><i class="fa-solid fa-coins text-coral"></i> التخطيط المالي والتسعير</span>
+                <span class="home-track-pill"><i class="fa-solid fa-bullhorn text-navy"></i> التسويق والنمو</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     COURSES SHOWCASE (REAL DATA)
+============================================================ -->
+<section class="home-section home-section-ivory" id="courses">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-5 animate-on-scroll">
+            <div>
+                <div class="home-eyebrow">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>المسارات والكورسات المتاحة</span>
+                </div>
+                <h2 class="home-heading mb-2">كورسات عملية لبناء وإدارة مشروعك</h2>
+                <p class="home-subheading mb-0">
+                    مناهج عربية منظمة في ريادة الأعمال ودراسة السوق وإدارة المشروعات الصغيرة، متاحة للتعلم والمتابعة في أي وقت.
+                </p>
+            </div>
+            <a href="{% url 'learning:course_list' %}" class="btn btn-forsaty-primary rounded-pill px-4">
+                عرض جميع الكورسات <i class="fa-solid fa-arrow-left ms-1"></i>
+            </a>
+        </div>
+
+        {% if featured_courses %}
+            <div class="row g-4">
+                {% for course in featured_courses %}
+                    <div class="col-lg-4 col-md-6 animate-on-scroll">
+                        <article class="home-course-card">
+                            <div class="home-course-cover">
+                                {% if course.thumbnail %}
+                                    <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}">
+                                {% else %}
+                                    <img src="{% static 'images/course-default-cover.jpg' %}" alt="{{ course.title }}">
+                                {% endif %}
+                                <span class="f-badge {% if course.level == 'beginner' %}f-badge-sage{% elif course.level == 'intermediate' %}f-badge-ivory{% else %}f-badge-coral-solid{% endif %} position-absolute top-0 start-0 m-3 shadow-sm">
+                                    <i class="fa-solid fa-signal"></i> {{ course.get_level_display }}
+                                </span>
+                            </div>
+
+                            <div class="p-4 d-flex flex-column flex-grow-1">
+                                <h3 class="h5 fw-bold mb-2">{{ course.title }}</h3>
+                                <p class="text-muted small mb-4 flex-grow-1" style="line-height: 1.8;">
+                                    {{ course.get_short_description }}
+                                </p>
+
+                                <div class="d-flex align-items-center justify-content-between pt-3 border-top mt-auto gap-2">
+                                    <div class="small text-muted d-flex flex-wrap align-items-center gap-3 tabular-nums">
+                                        <span>
+                                            <i class="fa-solid fa-layer-group text-coral me-1"></i>
+                                            {{ course.published_lessons_count }} درس
+                                        </span>
+                                        <span>
+                                            <i class="fa-solid fa-user-tie text-navy me-1"></i>
+                                            {{ course.instructor.get_full_name|default:course.instructor.username }}
+                                        </span>
+                                    </div>
+                                    <a href="{% url 'learning:course_detail' course.pk %}" class="btn btn-sm btn-forsaty-primary rounded-pill px-3">
+                                        التفاصيل <i class="fa-solid fa-arrow-left ms-1"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="f-empty-state animate-on-scroll">
+                <div class="f-empty-icon"><i class="fa-solid fa-book-open"></i></div>
+                <h4 class="fw-bold mb-2">لا توجد كورسات منشورة حالياً</h4>
+                <p class="text-muted mb-3">سيتم عرض الكورسات التعليمية هنا فور نشرها من قِبل المعلمين والمدربين.</p>
+                <a href="{% url 'learning:course_list' %}" class="btn btn-forsaty-primary rounded-pill px-4">صفحة الكورسات</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ============================================================
+     ABOUT SECTION
+============================================================ -->
+<section class="home-section home-section-white" id="about">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6 animate-on-scroll">
+                <div class="home-eyebrow">
+                    <i class="fa-solid fa-compass"></i>
+                    <span>عن منصة فرصتي</span>
+                </div>
+                <h2 class="home-heading">منصة تعليمية مصممة لتمكين رواد الأعمال العرب</h2>
+                <p class="home-subheading mb-4">
+                    نؤمن في فرصتي بأن نجاح المشروع الصغير يبدأ من التخطيط العلمي والمهارة التطبيقية، لذلك صممنا تجربة تعليمية متكاملة من الفكرة وحتى التنفيذ.
+                </p>
+
+                <div class="d-flex flex-column gap-3 mb-4">
+                    <div class="about-pillar">
+                        <span class="about-pillar-icon navy"><i class="fa-solid fa-bullseye"></i></span>
+                        <div>
+                            <h6 class="fw-bold mb-1">رؤية واضحة للتطبيق</h6>
+                            <p class="small text-muted mb-0">تحويل المعرفة الريادية إلى خطوات عملية قابلة للتنفيذ عبر الدروس والتكليفات.</p>
+                        </div>
+                    </div>
+                    <div class="about-pillar">
+                        <span class="about-pillar-icon sage"><i class="fa-solid fa-layer-group"></i></span>
+                        <div>
+                            <h6 class="fw-bold mb-1">منهجية تقييم متدرجة</h6>
+                            <p class="small text-muted mb-0">تجمع بين المحتوى التفاعلي والاختبارات الإلكترونية ومراجعة المعلم المباشرة.</p>
+                        </div>
+                    </div>
+                    <div class="about-pillar">
+                        <span class="about-pillar-icon coral"><i class="fa-solid fa-users-rays"></i></span>
+                        <div>
+                            <h6 class="fw-bold mb-1">مجتمع نقاش وتبادل خبرات</h6>
+                            <p class="small text-muted mb-0">تواصل مستمر بين الطلاب والمدربين لمناقشة التحديات واستلهام الحلول.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="{% url 'core:about' %}" class="btn btn-outline-navy rounded-pill px-4">
+                    اقرأ المزيد عن المنصة <i class="fa-solid fa-arrow-left ms-1"></i>
+                </a>
+            </div>
+
+            <div class="col-lg-6 animate-on-scroll">
+                <div class="f-card p-3 p-md-4 bg-ivory-soft">
+                    <img src="{% static 'images/about-vision.jpg' %}" alt="منهجية منصة فرصتي في ريادة الأعمال" class="img-fluid rounded-4 w-100 mb-3 border">
+                    <div class="p-2">
+                        <h6 class="fw-bold mb-2">
+                            <i class="fa-solid fa-users text-coral me-2"></i> الفئات المستهدفة
+                        </h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="audience-pill"><i class="fa-solid fa-user-tie text-coral"></i> رواد الأعمال</span>
+                            <span class="audience-pill"><i class="fa-solid fa-store text-sage-ink"></i> أصحاب المشروعات الصغيرة</span>
+                            <span class="audience-pill"><i class="fa-solid fa-graduation-cap text-navy"></i> طلاب الجامعات</span>
+                            <span class="audience-pill"><i class="fa-solid fa-lightbulb text-coral"></i> أصحاب الأفكار الريادية</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     FEATURES SECTION
+============================================================ -->
+<section class="home-section home-section-navy" id="features">
+    <div class="container position-relative" style="z-index: 1;">
+        <div class="text-center mb-5 animate-on-scroll">
+            <div class="home-eyebrow dark mx-auto">
+                <i class="fa-solid fa-star"></i>
+                <span>مميزات المنصة</span>
+            </div>
+            <h2 class="home-heading text-white">لماذا تختار منصة فرصتي؟</h2>
+            <p class="home-subheading mx-auto text-center" style="color: rgba(244, 239, 229, 0.76);">
+                منظومة تعليمية مترابطة تمنح الطالب والمدرب والإدارة أدوات واضحة لقياس الإنجاز والتطوير المستمر.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6 animate-on-scroll">
+                <div class="home-feature-card">
+                    <div class="home-feature-icon" style="background: rgba(255, 112, 79, 0.16); color: #FF704F;">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <h4 class="h5 fw-bold text-white mb-2">دروس متعددة الوسائط</h4>
+                    <p class="small mb-0" style="color: rgba(244, 239, 229, 0.74); line-height: 1.85;">
+                        محتوى تعليمي يجمع بين النصوص الواضحة والفيديوهات والصور والمصادر التكميلية مع تنقل سلس بين الدروس.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 animate-on-scroll">
+                <div class="home-feature-card">
+                    <div class="home-feature-icon" style="background: rgba(216, 233, 223, 0.16); color: #D8E9DF;">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                    </div>
+                    <h4 class="h5 fw-bold text-white mb-2">اختبارات وتصحيح ذكي</h4>
+                    <p class="small mb-0" style="color: rgba(244, 239, 229, 0.74); line-height: 1.85;">
+                        أسئلة اختيار من متعدد وصح وخطأ بتصحيح فوري، إلى جانب الأسئلة المقالية التي يراجعها المعلم بتغذية راجعة.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 animate-on-scroll">
+                <div class="home-feature-card">
+                    <div class="home-feature-icon" style="background: rgba(244, 239, 229, 0.14); color: #F4EFE5;">
+                        <i class="fa-solid fa-file-signature"></i>
+                    </div>
+                    <h4 class="h5 fw-bold text-white mb-2">تكليفات وأنشطة عملية</h4>
+                    <p class="small mb-0" style="color: rgba(244, 239, 229, 0.74); line-height: 1.85;">
+                        تسليم ملفات ومشروعات تطبيقية بمواعيد محددة مع متابعة حالة التسليم والدرجة وملاحظات التقييم.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 animate-on-scroll">
+                <div class="home-feature-card">
+                    <div class="home-feature-icon" style="background: rgba(216, 233, 223, 0.16); color: #D8E9DF;">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <h4 class="h5 fw-bold text-white mb-2">لوحات تحكم مخصصة لكل دور</h4>
+                    <p class="small mb-0" style="color: rgba(244, 239, 229, 0.74); line-height: 1.85;">
+                        تجربة واضحة للطالب لمتابعة تقدمه، وللمعلم لإدارة المحتوى والتصحيح، وللإدارة لمتابعة مؤشرات المنصة.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 animate-on-scroll">
+                <div class="home-feature-card">
+                    <div class="home-feature-icon" style="background: rgba(255, 112, 79, 0.16); color: #FF704F;">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+                    <h4 class="h5 fw-bold text-white mb-2">منتدى نقاش ريادي</h4>
+                    <p class="small mb-0" style="color: rgba(244, 239, 229, 0.74); line-height: 1.85;">
+                        مناقشات عامة ومرتبطة بالكورسات مع تمييز الموضوعات المثبتة وسهولة البحث والتفاعل مع المدربين.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 animate-on-scroll">
+                <div class="home-feature-card">
+                    <div class="home-feature-icon" style="background: rgba(244, 239, 229, 0.14); color: #F4EFE5;">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h4 class="h5 fw-bold text-white mb-2">صلاحيات واضحة وآمنة</h4>
+                    <p class="small mb-0" style="color: rgba(244, 239, 229, 0.74); line-height: 1.85;">
+                        نظام أدوار متكامل يضمن حماية بيانات المتعلمين ومحتوى المعلمين مع واجهة عربية متوافقة مع جميع الشاشات.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     STEPS SECTION
+============================================================ -->
+<section class="home-section home-section-ivory" id="steps">
+    <div class="container">
+        <div class="text-center mb-5 animate-on-scroll">
+            <div class="home-eyebrow mx-auto">
+                <i class="fa-solid fa-route"></i>
+                <span>خطوات رحلتك التعليمية</span>
+            </div>
+            <h2 class="home-heading">ابدأ مسارك الريادي في 5 خطوات</h2>
+            <p class="home-subheading mx-auto text-center">
+                رحلة منظمة تأخذك من التسجيل وحتى تطبيق المهارات العملية على مشروعك الخاص.
+            </p>
+        </div>
+
+        <div class="row g-3 justify-content-center">
+            <div class="col-lg col-md-4 col-6 animate-on-scroll">
+                <div class="home-step-card">
+                    <div class="home-step-num">1</div>
+                    <h5 class="h6 fw-bold mb-2">أنشئ حسابك</h5>
+                    <p class="small text-muted mb-0">سجّل حسابك واختر دورك كطالب أو معلم خلال دقيقة واحدة.</p>
+                </div>
+            </div>
+            <div class="col-lg col-md-4 col-6 animate-on-scroll">
+                <div class="home-step-card">
+                    <div class="home-step-num">2</div>
+                    <h5 class="h6 fw-bold mb-2">اختر الكورس</h5>
+                    <p class="small text-muted mb-0">تصفّح الكورسات حسب مستواك واطلع على أهداف التعلم.</p>
+                </div>
+            </div>
+            <div class="col-lg col-md-4 col-6 animate-on-scroll">
+                <div class="home-step-card highlight">
+                    <div class="home-step-num">3</div>
+                    <h5 class="h6 fw-bold mb-2">تعلّم وتابع</h5>
+                    <p class="small text-muted mb-0">ادرس الدروس التفاعلية وسجّل إكمال كل درس تلقائياً.</p>
+                </div>
+            </div>
+            <div class="col-lg col-md-4 col-6 animate-on-scroll">
+                <div class="home-step-card">
+                    <div class="home-step-num">4</div>
+                    <h5 class="h6 fw-bold mb-2">اختبر وطبق</h5>
+                    <p class="small text-muted mb-0">أجب عن الاختبارات التقييمية وأنجز التكليفات العملية.</p>
+                </div>
+            </div>
+            <div class="col-lg col-md-4 col-6 animate-on-scroll">
+                <div class="home-step-card">
+                    <div class="home-step-num">5</div>
+                    <h5 class="h6 fw-bold mb-2">ناقش وانطلق</h5>
+                    <p class="small text-muted mb-0">شارك في المنتدى وطبق ما تعلمته في تطوير مشروعك.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================
+     CTA SECTION
+============================================================ -->
+<section class="home-section home-section-white pt-2">
+    <div class="container">
+        <div class="home-cta-box text-center animate-on-scroll">
+            <div class="position-relative" style="z-index: 1;">
+                <div class="home-hero-badge mx-auto mb-3">
+                    <i class="fa-solid fa-rocket"></i>
+                    <span>ابدأ رحلتك الآن</span>
+                </div>
+                <h2 class="fw-bold text-white mb-3" style="font-size: clamp(1.75rem, 3.6vw, 2.55rem);">
+                    جاهز لبناء مهاراتك في ريادة الأعمال؟
+                </h2>
+                <p class="mx-auto mb-4" style="max-width: 580px; color: rgba(244, 239, 229, 0.8); font-size: 1.04rem; line-height: 1.85;">
+                    استكشف الكورسات المنشورة، اختبر معرفتك، وشارك أفكارك مع مجتمع فرصتي.
+                </p>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard:index' %}" class="btn btn-forsaty-accent btn-lg rounded-pill px-4 fw-bold">
+                            <i class="fa-solid fa-gauge me-2"></i> فتح لوحة التحكم
+                        </a>
+                    {% else %}
+                        <a href="{% url 'accounts_app:register' %}" class="btn btn-forsaty-accent btn-lg rounded-pill px-4 fw-bold">
+                            <i class="fa-solid fa-user-plus me-2"></i> أنشئ حسابك مجاناً
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'learning:course_list' %}" class="btn btn-hero-outline-light btn-lg rounded-pill px-4">
+                        <i class="fa-solid fa-graduation-cap me-2"></i> تصفح الكورسات
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

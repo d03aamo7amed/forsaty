@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none">
+  <defs>
+    <linearGradient id="navyCard" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1D2D4C"/>
+      <stop offset="100%" stop-color="#17243D"/>
+    </linearGradient>
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#0E1729" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <!-- Ambient geometric frame -->
+  <rect x="44" y="42" width="552" height="396" rx="32" fill="#FFFFFF" fill-opacity="0.06" stroke="#F4EFE5" stroke-opacity="0.14" stroke-width="1.5"/>
+  <circle cx="520" cy="100" r="64" fill="#FF704F" fill-opacity="0.12"/>
+  <circle cx="110" cy="370" r="76" fill="#D8E9DF" fill-opacity="0.10"/>
+
+  <!-- Main Workspace Board -->
+  <g filter="url(#softShadow)">
+    <rect x="86" y="76" width="468" height="328" rx="22" fill="#FFFFFF"/>
+    <rect x="86" y="76" width="468" height="52" rx="22" fill="#F4EFE5"/>
+    <rect x="86" y="106" width="468" height="22" fill="#F4EFE5"/>
+  </g>
+
+  <!-- Window dots -->
+  <circle cx="522" cy="102" r="6" fill="#FF704F"/>
+  <circle cx="502" cy="102" r="6" fill="#17243D" fill-opacity="0.25"/>
+  <circle cx="482" cy="102" r="6" fill="#D8E9DF"/>
+  <rect x="116" y="94" width="136" height="16" rx="8" fill="#17243D" fill-opacity="0.14"/>
+
+  <!-- Growth Chart Card (Left) -->
+  <rect x="116" y="152" width="218" height="148" rx="16" fill="#FAF8F3" stroke="#E5DEC9" stroke-width="1.2"/>
+  <rect x="136" y="172" width="94" height="11" rx="5.5" fill="#17243D"/>
+  <rect x="136" y="191" width="62" height="8" rx="4" fill="#17243D" fill-opacity="0.35"/>
+
+  <!-- Bar chart -->
+  <rect x="142" y="254" width="22" height="28" rx="6" fill="#D8E9DF"/>
+  <rect x="174" y="238" width="22" height="44" rx="6" fill="#D8E9DF"/>
+  <rect x="206" y="224" width="22" height="58" rx="6" fill="#17243D" fill-opacity="0.8"/>
+  <rect x="238" y="210" width="22" height="72" rx="6" fill="#17243D"/>
+  <rect x="270" y="192" width="22" height="90" rx="6" fill="#FF704F"/>
+
+  <!-- Trend Line -->
+  <path d="M150 242 L185 224 L217 212 L249 196 L281 176" stroke="#FF704F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="281" cy="176" r="5" fill="#FFFFFF" stroke="#FF704F" stroke-width="3"/>
+
+  <!-- Entrepreneurship Milestones Panel (Right) -->
+  <rect x="352" y="152" width="174" height="148" rx="16" fill="url(#navyCard)"/>
+  <circle cx="492" cy="184" r="14" fill="#FF704F" fill-opacity="0.22"/>
+  <path d="M487 184 L491 188 L498 180" stroke="#FF704F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="372" y="176" width="96" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.9"/>
+  <rect x="372" y="194" width="70" height="7" rx="3.5" fill="#F4EFE5" fill-opacity="0.45"/>
+
+  <rect x="372" y="222" width="134" height="28" rx="8" fill="#FFFFFF" fill-opacity="0.09"/>
+  <circle cx="488" cy="236" r="7" fill="#D8E9DF"/>
+  <rect x="384" y="232" width="84" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.8"/>
+
+  <rect x="372" y="258" width="134" height="28" rx="8" fill="#FFFFFF" fill-opacity="0.09"/>
+  <circle cx="488" cy="272" r="7" fill="#FF704F"/>
+  <rect x="384" y="268" width="76" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.8"/>
+
+  <!-- Bottom Action Strip -->
+  <rect x="116" y="318" width="410" height="62" rx="14" fill="#D8E9DF" fill-opacity="0.55"/>
+  <rect x="136" y="336" width="128" height="26" rx="13" fill="#17243D"/>
+  <rect x="162" y="345" width="76" height="8" rx="4" fill="#FFFFFF"/>
+  <rect x="316" y="337" width="166" height="10" rx="5" fill="#17243D" fill-opacity="0.75"/>
+  <rect x="356" y="355" width="126" height="8" rx="4" fill="#17243D" fill-opacity="0.4"/>
+  <circle cx="502" cy="349" r="14" fill="#FF704F"/>
+  <path d="M499 349 L505 349 M502 346 L502 352" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

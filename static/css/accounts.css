@@ -1,0 +1,219 @@
+/* ==========================================================================
+   Forsaty | فرصتي — Accounts & Authentication Stylesheet
+   ========================================================================== */
+
+.auth-wrapper {
+    padding: 3rem 0 4rem;
+    background-color: var(--f-ivory);
+    min-height: calc(100vh - 180px);
+}
+
+.auth-card {
+    background-color: var(--f-white);
+    border-radius: 26px;
+    border: 1px solid var(--f-border);
+    box-shadow: var(--f-shadow-lg);
+    overflow: hidden;
+}
+
+.auth-side-panel {
+    background-color: var(--f-navy);
+    color: var(--f-white);
+    padding: 2.75rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.auth-side-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(244, 239, 229, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(244, 239, 229, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+}
+
+.auth-side-panel::after {
+    content: '';
+    position: absolute;
+    bottom: -90px;
+    left: -70px;
+    width: 240px;
+    height: 240px;
+    background: rgba(255, 112, 79, 0.14);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.auth-side-panel h2 {
+    color: var(--f-white);
+}
+
+.auth-brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: rgba(216, 233, 223, 0.16);
+    border: 1px solid rgba(216, 233, 223, 0.3);
+    color: var(--f-sage);
+    padding: 0.38rem 0.95rem;
+    border-radius: var(--f-radius-pill);
+    font-size: 0.84rem;
+    font-weight: 700;
+    width: fit-content;
+}
+
+.auth-feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    margin-bottom: 1.2rem;
+}
+
+.auth-feature-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--f-coral);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.auth-form-panel {
+    padding: 2.75rem 2.5rem;
+}
+
+.auth-input-group .form-control,
+.auth-input-group .form-select {
+    border-radius: 0;
+}
+
+.auth-input-group > :first-child {
+    border-top-right-radius: var(--f-radius-sm);
+    border-bottom-right-radius: var(--f-radius-sm);
+}
+
+.auth-input-group > :last-child {
+    border-top-left-radius: var(--f-radius-sm);
+    border-bottom-left-radius: var(--f-radius-sm);
+}
+
+.btn-password-toggle {
+    border-color: #D7CEBC;
+    background-color: var(--f-ivory-soft);
+    color: var(--f-text-secondary);
+}
+
+.btn-password-toggle:hover {
+    background-color: var(--f-ivory);
+    color: var(--f-navy);
+}
+
+/* Profile & Portals */
+.profile-header-banner {
+    background-color: var(--f-navy);
+    border-radius: 22px;
+    padding: 2.25rem;
+    color: var(--f-white);
+    position: relative;
+    overflow: hidden;
+    border-bottom: 3px solid var(--f-coral);
+    box-shadow: var(--f-shadow-md);
+}
+
+.profile-header-banner.student-portal {
+    background-color: var(--f-sage-soft);
+    color: var(--f-navy);
+    border: 1px solid var(--f-sage-mid);
+    border-bottom: 3px solid var(--f-sage-ink);
+}
+
+.profile-header-banner.student-portal h2 {
+    color: var(--f-navy);
+}
+
+.profile-header-banner h2 {
+    color: var(--f-white);
+}
+
+.profile-avatar-circle {
+    width: 96px;
+    height: 96px;
+    border-radius: 26px;
+    object-fit: cover;
+    border: 3px solid var(--f-coral);
+    background-color: rgba(244, 239, 229, 0.14);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cairo', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--f-ivory);
+    flex-shrink: 0;
+}
+
+.profile-card {
+    background-color: var(--f-white);
+    border: 1px solid var(--f-border);
+    border-radius: var(--f-radius-md);
+    box-shadow: var(--f-shadow-xs);
+}
+
+.info-list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.82rem 0;
+    border-bottom: 1px solid var(--f-border-light);
+    gap: 0.75rem;
+}
+
+.info-list-item:last-child {
+    border-bottom: none;
+}
+
+.role-badge-student {
+    background-color: var(--f-info-bg);
+    color: var(--f-info);
+}
+
+.role-badge-teacher {
+    background-color: var(--f-sage);
+    color: var(--f-sage-ink);
+}
+
+.role-badge-admin {
+    background-color: var(--f-coral-soft);
+    color: var(--f-coral-ink);
+}
+
+.stat-mini-card {
+    background-color: var(--f-white);
+    border: 1px solid var(--f-border);
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: var(--f-shadow-xs);
+    transition: var(--f-transition);
+}
+
+.stat-mini-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--f-shadow-md);
+    border-color: #CFC3AD;
+}
+
+@media (max-width: 767.98px) {
+    .auth-form-panel,
+    .auth-side-panel {
+        padding: 1.65rem;
+    }
+}

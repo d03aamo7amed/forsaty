@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}حذف الواجب | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/assignments.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="assignment-card p-4 p-md-5 text-center">
+                <div class="f-confirm-icon">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 class="fw-bold mb-2">تأكيد حذف الواجب</h3>
+                <p class="text-muted mb-4">
+                    هل أنت متأكد من رغبتك في حذف الواجب <strong>"{{ assignment.title }}"</strong>؟
+                    سيؤدي ذلك إلى حذف جميع تسليمات الطلاب المرتبطة به نهائياً.
+                </p>
+                <form method="post" class="d-flex justify-content-center gap-2 flex-wrap">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold">
+                        <i class="fa-solid fa-trash me-1"></i> نعم، احذف الواجب
+                    </button>
+                    <a href="{% url 'assignments:manage_assignments' %}" class="btn btn-outline-navy rounded-pill px-4">
+                        إلغاء والعودة
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if is_edit %}تعديل درس{% else %}إضافة درس جديد{% endif %} - {{ course.title }} | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/learning.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="learning-card p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom flex-wrap gap-2">
+                    <div>
+                        <span class="f-badge f-badge-navy mb-2">
+                            {{ course.title }}
+                        </span>
+                        <h2 class="h3 fw-bold mb-0">
+                            {% if is_edit %}تعديل الدرس: {{ lesson.title }}{% else %}إضافة درس جديد{% endif %}
+                        </h2>
+                    </div>
+                    <a href="{% url 'learning:manage_lessons' course.pk %}" class="btn btn-outline-navy rounded-pill px-3">
+                        <i class="fa-solid fa-arrow-right me-1"></i> العودة لقائمة الدروس
+                    </a>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <div class="col-md-9">
+                            <label for="{{ form.title.id_for_label }}" class="form-label">
+                                {{ form.title.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <div class="text-danger small mt-1">{{ form.title.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="{{ form.order.id_for_label }}" class="form-label">
+                                {{ form.order.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.order }}
+                            {% if form.order.errors %}
+                                <div class="text-danger small mt-1">{{ form.order.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.content.id_for_label }}" class="form-label">
+                                {{ form.content.label }}
+                            </label>
+                            {{ form.content }}
+                            {% if form.content.errors %}
+                                <div class="text-danger small mt-1">{{ form.content.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.learning_objectives.id_for_label }}" class="form-label">{{ form.learning_objectives.label }}</label>
+                            {{ form.learning_objectives }}
+                            {% if form.learning_objectives.errors %}<div class="text-danger small mt-1">{{ form.learning_objectives.errors|striptags }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.prior_knowledge.id_for_label }}" class="form-label">{{ form.prior_knowledge.label }}</label>
+                            {{ form.prior_knowledge }}
+                            {% if form.prior_knowledge.errors %}<div class="text-danger small mt-1">{{ form.prior_knowledge.errors|striptags }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.practical_activity.id_for_label }}" class="form-label">{{ form.practical_activity.label }}</label>
+                            {{ form.practical_activity }}
+                            {% if form.practical_activity.errors %}<div class="text-danger small mt-1">{{ form.practical_activity.errors|striptags }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.reflection_question.id_for_label }}" class="form-label">{{ form.reflection_question.label }}</label>
+                            {{ form.reflection_question }}
+                            {% if form.reflection_question.errors %}<div class="text-danger small mt-1">{{ form.reflection_question.errors|striptags }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <label for="{{ form.estimated_minutes.id_for_label }}" class="form-label">{{ form.estimated_minutes.label }}</label>
+                            {{ form.estimated_minutes }}
+                            {% if form.estimated_minutes.errors %}<div class="text-danger small mt-1">{{ form.estimated_minutes.errors|striptags }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.image.id_for_label }}" class="form-label">
+                                {{ form.image.label }}
+                            </label>
+                            {% if is_edit and lesson.image %}
+                                <div class="mb-2">
+                                    <img src="{{ lesson.image.url }}" alt="{{ lesson.title }}" class="rounded-3 border" style="max-height: 120px; object-fit: cover;">
+                                </div>
+                            {% endif %}
+                            {{ form.image }}
+                            {% if form.image.errors %}
+                                <div class="text-danger small mt-1">{{ form.image.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.video_url.id_for_label }}" class="form-label">
+                                {{ form.video_url.label }}
+                            </label>
+                            {{ form.video_url }}
+                            {% if form.video_url.errors %}
+                                <div class="text-danger small mt-1">{{ form.video_url.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.video_file.id_for_label }}" class="form-label">
+                                {{ form.video_file.label }}
+                            </label>
+                            {{ form.video_file }}
+                            <div class="form-text">يمكنك رفع ملف فيديو (MP4, WEBM, OGG, MOV) أو الاكتفاء برابط الفيديو أعلاه.</div>
+                            {% if form.video_file.errors %}
+                                <div class="text-danger small mt-1">{{ form.video_file.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.resources.id_for_label }}" class="form-label">
+                                {{ form.resources.label }}
+                            </label>
+                            {{ form.resources }}
+                            <div class="form-text">أضف كل رابط أو مصدر في سطر منفصل بصيغة: العنوان | الرابط</div>
+                            {% if form.resources.errors %}
+                                <div class="text-danger small mt-1">{{ form.resources.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="f-subcard p-3 mt-1">
+                                <div class="form-check form-switch m-0">
+                                    {{ form.is_published }}
+                                    <label class="form-check-label fw-semibold" for="{{ form.is_published.id_for_label }}">
+                                        {{ form.is_published.label }}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="f-subcard p-3 mt-1">
+                                <div class="form-check form-switch m-0">
+                                    {{ form.is_preview }}
+                                    <label class="form-check-label fw-semibold" for="{{ form.is_preview.id_for_label }}">
+                                        {{ form.is_preview.label }}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a href="{% url 'learning:manage_lessons' course.pk %}" class="btn btn-outline-navy rounded-pill px-4">إلغاء</a>
+                        <button type="submit" class="btn btn-forsaty-primary rounded-pill px-4 fw-bold">
+                            <i class="fa-solid fa-floppy-disk me-2"></i>
+                            {% if is_edit %}حفظ التعديلات{% else %}حفظ الدرس{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

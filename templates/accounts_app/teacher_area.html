@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}بوابة المعلم / المدرب | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="profile-header-banner mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <span class="f-badge f-badge-coral-solid mb-2">
+                    <i class="fa-solid fa-chalkboard-user"></i> استوديو المعلم / المدرب
+                </span>
+                <h2 class="fw-bold mb-1">مرحباً أستاذ/ة {{ user.get_full_name|default:user.username }}</h2>
+                <p class="text-white-50 mb-0">مساحة مخصصة للمعلمين والإدارة لإنشاء المحتوى وتصحيح الاختبارات والتكليفات.</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{% url 'dashboard:teacher_dashboard' %}" class="btn btn-forsaty-accent rounded-pill px-4 fw-bold">
+                    <i class="fa-solid fa-chart-line me-1"></i> لوحة تحكم المعلم
+                </a>
+                <a href="{% url 'accounts_app:profile' %}" class="btn btn-hero-outline-light rounded-pill px-4">
+                    <i class="fa-solid fa-id-card me-1"></i> الملف الشخصي
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-mini-card h-100 d-flex flex-column" style="border-top: 3px solid var(--f-navy);">
+                <span class="f-kpi-icon navy mb-3"><i class="fa-solid fa-book-open-reader"></i></span>
+                <h5 class="fw-bold">إدارة المحتوى والكورسات</h5>
+                <p class="text-muted small mb-3 flex-grow-1">منطقة مخصصة لإدارة الكورسات والدروس التي يشرف عليها المعلم.</p>
+                <div>
+                    <a href="{% url 'learning:manage_courses' %}" class="btn btn-sm btn-outline-navy rounded-pill px-3">
+                        إدارة الكورسات والدروس
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-mini-card h-100 d-flex flex-column" style="border-top: 3px solid var(--f-coral);">
+                <span class="f-kpi-icon coral mb-3"><i class="fa-solid fa-clipboard-check"></i></span>
+                <h5 class="fw-bold">إدارة الاختبارات</h5>
+                <p class="text-muted small mb-3 flex-grow-1">إنشاء الاختبارات والأسئلة وتصحيح المحاولات المقالية.</p>
+                <div>
+                    <a href="{% url 'assessments:manage_quizzes' %}" class="btn btn-sm btn-forsaty-accent rounded-pill px-3">
+                        إدارة الاختبارات
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-mini-card h-100 d-flex flex-column" style="border-top: 3px solid var(--f-sage-ink);">
+                <span class="f-kpi-icon sage mb-3"><i class="fa-solid fa-file-circle-check"></i></span>
+                <h5 class="fw-bold">مراجعة التكليفات</h5>
+                <p class="text-muted small mb-3 flex-grow-1">متابعة تسليمات الطلاب وتقييم الأنشطة العملية وتقديم الملاحظات.</p>
+                <div>
+                    <a href="{% url 'assignments:manage_assignments' %}" class="btn btn-sm f-btn-sage rounded-pill px-3">
+                        إدارة ومراجعة التكليفات
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-mini-card h-100 d-flex flex-column" style="border-top: 3px solid var(--f-navy);">
+                <span class="f-kpi-icon ivory mb-3"><i class="fa-solid fa-comments"></i></span>
+                <h5 class="fw-bold">الإشراف على النقاشات</h5>
+                <p class="text-muted small mb-3 flex-grow-1">الإجابة عن استفسارات الطلاب وتثبيت وإدارة مواضيع المنتدى.</p>
+                <div>
+                    <a href="{% url 'forum:topic_list' %}" class="btn btn-sm btn-forsaty-primary rounded-pill px-3">
+                        الانتقال للمنتدى
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

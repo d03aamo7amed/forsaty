@@ -1,0 +1,165 @@
+/* ==========================================================================
+   Forsaty | فرصتي — Assessments & Quizzes Stylesheet
+   ========================================================================== */
+
+.assessment-card {
+    background-color: var(--f-white);
+    border: 1px solid var(--f-border);
+    border-radius: var(--f-radius-md);
+    box-shadow: var(--f-shadow-xs);
+}
+
+.quiz-grid-card {
+    background-color: var(--f-white);
+    border: 1px solid var(--f-border);
+    border-radius: 20px;
+    box-shadow: var(--f-shadow-xs);
+    transition: var(--f-transition);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.quiz-grid-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--f-shadow-md);
+    border-color: #D2C7B2;
+}
+
+.quiz-exam-header {
+    background-color: var(--f-navy);
+    color: var(--f-white);
+    border-radius: 20px;
+    padding: 1.5rem 1.75rem;
+    box-shadow: var(--f-shadow-sm);
+    border-bottom: 3px solid var(--f-coral);
+}
+
+.quiz-exam-header h1 {
+    color: var(--f-white);
+}
+
+.quiz-timer-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.6rem 1.2rem;
+    border-radius: var(--f-radius-pill);
+    background-color: rgba(255, 255, 255, 0.12);
+    color: var(--f-white);
+    border: 1px solid rgba(244, 239, 229, 0.25);
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    font-size: 1.04rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.quiz-timer-badge.warning {
+    background-color: var(--f-warning-bg);
+    color: var(--f-warning);
+    border-color: #EBC88B;
+}
+
+.quiz-timer-badge.danger {
+    background-color: var(--f-danger-bg);
+    color: var(--f-danger);
+    border-color: #E7AEAE;
+    animation: timer-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes timer-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+}
+
+.quiz-option-card {
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+    padding: 1.1rem 1.25rem;
+    border: 1.5px solid var(--f-border);
+    border-radius: 14px;
+    background-color: var(--f-white);
+    cursor: pointer;
+    transition: var(--f-transition);
+}
+
+.quiz-option-card:hover {
+    border-color: var(--f-navy);
+    background-color: var(--f-ivory-soft);
+}
+
+.quiz-option-card input[type="radio"]:checked + .option-label-text {
+    color: var(--f-navy);
+    font-weight: 700;
+}
+
+.quiz-option-card:has(input[type="radio"]:checked) {
+    border-color: var(--f-coral);
+    background-color: var(--f-coral-soft);
+    box-shadow: 0 6px 18px rgba(255, 112, 79, 0.14);
+}
+
+.question-nav-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    border: 1.5px solid var(--f-border);
+    background-color: var(--f-white);
+    color: var(--f-navy);
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--f-transition);
+}
+
+.question-nav-btn:hover {
+    border-color: var(--f-navy);
+    background-color: var(--f-ivory-soft);
+}
+
+.question-nav-btn.answered {
+    background-color: var(--f-sage);
+    border-color: var(--f-sage-mid);
+    color: var(--f-sage-ink);
+}
+
+.question-nav-btn.current {
+    background-color: var(--f-navy);
+    border-color: var(--f-navy);
+    color: var(--f-white);
+    box-shadow: 0 4px 12px rgba(23, 36, 61, 0.25);
+}
+
+.result-score-circle {
+    width: 144px;
+    height: 144px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    border: 7px solid;
+    box-shadow: var(--f-shadow-sm);
+}
+
+.result-score-circle.passed {
+    background-color: var(--f-sage-soft);
+    border-color: var(--f-sage-ink);
+    color: var(--f-sage-ink);
+}
+
+.result-score-circle.failed {
+    background-color: var(--f-danger-bg);
+    border-color: var(--f-danger);
+    color: var(--f-danger);
+}
+
+.result-score-circle.pending {
+    background-color: var(--f-warning-bg);
+    border-color: #D48B29;
+    color: var(--f-warning);
+}

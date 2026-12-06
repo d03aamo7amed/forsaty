@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}حل الاختبار: {{ quiz.title }} | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/assessments.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+    <!-- Quiz Exam Focus Header -->
+    <div class="quiz-exam-header mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <span class="f-badge f-badge-coral-solid mb-2">
+                    المحاولة رقم #{{ attempt.attempt_number }}
+                </span>
+                <h1 class="h4 fw-bold mb-1">{{ quiz.title }}</h1>
+                <div class="small text-white-50 tabular-nums">
+                    السؤال {{ current_index }} من {{ total_questions }} &bull;
+                    تمت الإجابة عن {{ answered_count }} من {{ total_questions }} سؤال ({{ progress_percentage }}%)
+                </div>
+            </div>
+
+            {% if remaining_seconds is not None %}
+                <div id="quizTimerBadge" class="quiz-timer-badge" data-remaining="{{ remaining_seconds }}">
+                    <i class="fa-regular fa-clock text-coral"></i>
+                    <span>الوقت المتبقي:</span>
+                    <span id="quizTimerDisplay" dir="ltr">--:--</span>
+                </div>
+            {% else %}
+                <div class="quiz-timer-badge">
+                    <i class="fa-solid fa-infinity text-sage"></i>
+                    <span>وقت مفتوح</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="f-progress-track mt-3" style="background-color: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.12);">
+            <div class="f-progress-fill" role="progressbar" style="width: {{ progress_percentage }}%; background-color: var(--f-sage);" aria-valuenow="{{ progress_percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main Question Panel -->
+        <div class="col-lg-8">
+            <div class="assessment-card p-4 p-md-5">
+                <form method="post" id="quizQuestionForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="current_index" value="{{ current_index }}">
+                    <input type="hidden" name="question_id" value="{{ current_question.pk }}">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-3 border-bottom">
+                        <span class="f-badge f-badge-navy px-3 py-2 tabular-nums">
+                            السؤال {{ current_index }} / {{ total_questions }}
+                        </span>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="f-badge f-badge-ivory px-3 py-2">
+                                {{ current_question.get_question_type_display }}
+                            </span>
+                            <span class="f-badge f-badge-coral px-3 py-2 tabular-nums">
+                                {{ current_question.points }} درجة
+                            </span>
+                        </div>
+                    </div>
+
+                    <h2 class="h5 fw-bold mb-4" style="line-height: 1.85;">
+                        {{ current_question.question_text }}
+                    </h2>
+
+                    <!-- Question Input by Type -->
+                    {% if current_question.question_type == 'multiple_choice' %}
+                        <div class="d-flex flex-column gap-3 mb-4">
+                            {% for choice in safe_choices %}
+                                <label class="quiz-option-card">
+                                    <input
+                                        type="radio"
+                                        name="selected_choice"
+                                        value="{{ choice.id }}"
+                                        class="form-check-input m-0 flex-shrink-0"
+                                        {% if current_answer and current_answer.selected_choice_id == choice.id %}checked{% endif %}
+                                    >
+                                    <span class="option-label-text">{{ choice.text }}</span>
+                                </label>
+                            {% empty %}
+                                <div class="alert alert-warning">لا توجد خيارات مضافة لهذا السؤال.</div>
+                            {% endfor %}
+                        </div>
+
+                    {% elif current_question.question_type == 'true_false' %}
+                        <div class="d-flex flex-column gap-3 mb-4">
+                            <label class="quiz-option-card">
+                                <input
+                                    type="radio"
+                                    name="boolean_answer"
+                                    value="true"
+                                    class="form-check-input m-0 flex-shrink-0"
+                                    {% if current_answer and current_answer.boolean_answer is True %}checked{% endif %}
+                                >
+                                <span class="option-label-text"><i class="fa-solid fa-check text-sage-ink me-2"></i> صح</span>
+                            </label>
+                            <label class="quiz-option-card">
+                                <input
+                                    type="radio"
+                                    name="boolean_answer"
+                                    value="false"
+                                    class="form-check-input m-0 flex-shrink-0"
+                                    {% if current_answer and current_answer.boolean_answer is False %}checked{% endif %}
+                                >
+                                <span class="option-label-text"><i class="fa-solid fa-xmark text-danger me-2"></i> خطأ</span>
+                            </label>
+                        </div>
+
+                    {% else %}
+                        <div class="mb-4">
+                            <label for="id_text_answer" class="form-label">إجابتك المقالية:</label>
+                            <textarea
+                                id="id_text_answer"
+                                name="text_answer"
+                                rows="6"
+                                class="form-control"
+                                placeholder="اكتب إجابتك بوضوح وتفصيل..."
+                            >{{ current_answer.text_answer|default:"" }}</textarea>
+                            <div class="form-text">سيتم مراجعة وتصحيح هذا السؤال بواسطة المعلم بعد تسليم الاختبار.</div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Navigation & Submit Buttons -->
+                    <div class="pt-4 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="d-flex gap-2">
+                            {% if current_index > 1 %}
+                                <button type="submit" name="action" value="prev" class="btn btn-outline-navy rounded-pill px-4">
+                                    <i class="fa-solid fa-arrow-right me-1"></i> السابق
+                                </button>
+                            {% endif %}
+
+                            {% if current_index < total_questions %}
+                                <button type="submit" name="action" value="next" class="btn btn-forsaty-primary rounded-pill px-4">
+                                    حفظ والتالي <i class="fa-solid fa-arrow-left ms-1"></i>
+                                </button>
+                            {% else %}
+                                <button type="submit" name="action" value="save" class="btn btn-outline-navy rounded-pill px-4">
+                                    <i class="fa-solid fa-floppy-disk me-1"></i> حفظ الإجابة
+                                </button>
+                            {% endif %}
+                        </div>
+
+                        <button
+                            type="submit"
+                            name="action"
+                            value="submit"
+                            id="finalSubmitBtn"
+                            class="btn btn-forsaty-accent rounded-pill px-4 fw-bold"
+                            onclick="return confirm('هل أنت متأكد من تسليم الاختبار النهائي؟ لن تتمكن من تعديل إجاباتك بعد التسليم.');"
+                        >
+                            <i class="fa-solid fa-paper-plane me-1"></i> تسليم الاختبار النهائي
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Question Navigator Sidebar -->
+        <aside class="col-lg-4">
+            <div class="assessment-card p-4" style="position: sticky; top: 88px;">
+                <h5 class="fw-bold mb-3">
+                    <i class="fa-solid fa-grip text-coral me-2"></i> التنقل بين الأسئلة
+                </h5>
+                <p class="small text-muted mb-3">
+                    اضغط على رقم أي سؤال لحفظ إجابتك الحالية والانتقال إليه مباشرة:
+                </p>
+
+                <div class="d-flex flex-wrap gap-2 mb-4 tabular-nums">
+                    {% for item in question_nav %}
+                        <button
+                            type="submit"
+                            form="quizQuestionForm"
+                            name="action"
+                            value="jump_{{ item.index }}"
+                            class="question-nav-btn {% if item.is_current %}current{% elif item.is_answered %}answered{% endif %}"
+                            title="السؤال {{ item.index }}"
+                        >
+                            {{ item.index }}
+                        </button>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex flex-column gap-2 small text-muted pt-3 border-top">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="question-nav-btn current" style="width: 22px; height: 22px; font-size: 0.7rem;">1</span>
+                        <span>السؤال الحالي</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="question-nav-btn answered" style="width: 22px; height: 22px; font-size: 0.7rem;">2</span>
+                        <span>تمت الإجابة عنه</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="question-nav-btn" style="width: 22px; height: 22px; font-size: 0.7rem;">3</span>
+                        <span>لم تتم الإجابة بعد</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if remaining_seconds is not None %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const badge = document.getElementById('quizTimerBadge');
+    const display = document.getElementById('quizTimerDisplay');
+    const form = document.getElementById('quizQuestionForm');
+    if (!badge || !display || !form) return;
+
+    let remaining = parseInt(badge.dataset.remaining || '0', 10);
+    let submitted = false;
+
+    function formatTime(sec) {
+        const mins = Math.floor(sec / 60);
+        const secs = sec % 60;
+        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+    }
+
+    function updateUI() {
+        display.textContent = formatTime(Math.max(0, remaining));
+        badge.classList.remove('warning', 'danger');
+        if (remaining <= 60) {
+            badge.classList.add('danger');
+        } else if (remaining <= 180) {
+            badge.classList.add('warning');
+        }
+    }
+
+    function autoSubmit() {
+        if (submitted) return;
+        submitted = true;
+        const hiddenAction = document.createElement('input');
+        hiddenAction.type = 'hidden';
+        hiddenAction.name = 'action';
+        hiddenAction.value = 'submit';
+        form.appendChild(hiddenAction);
+        form.submit();
+    }
+
+    updateUI();
+    if (remaining <= 0) {
+        autoSubmit();
+        return;
+    }
+
+    const timer = setInterval(function () {
+        remaining -= 1;
+        updateUI();
+        if (remaining <= 0) {
+            clearInterval(timer);
+            autoSubmit();
+        }
+    }, 1000);
+});
+</script>
+{% endif %}
+{% endblock %}

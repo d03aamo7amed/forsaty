@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}عن منصة فرصتي | ريادة الأعمال{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container position-relative" style="z-index: 1;">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">الرئيسية</a></li>
+                <li class="breadcrumb-item active" aria-current="page">عن المنصة</li>
+            </ol>
+        </nav>
+        <div class="page-banner-eyebrow">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>التعريف بالمنصة</span>
+        </div>
+        <h1 class="h2 fw-bold mb-2">عن منصة فرصتي (Forsaty)</h1>
+        <p class="page-banner-lead mb-0">
+            بيئة تعليمية عربية متخصصة في ريادة الأعمال وتنمية مهارات أصحاب المشروعات الصغيرة والمتوسطة.
+        </p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 align-items-center mb-5">
+            <div class="col-lg-7">
+                <div class="f-card p-4 p-md-5 h-100">
+                    <span class="f-badge f-badge-sage mb-3">
+                        <i class="fa-solid fa-bullseye"></i> رسالتنا وأهدافنا
+                    </span>
+                    <h2 class="h3 fw-bold mb-3">تمكين رواد الأعمال بالمعرفة التطبيقية</h2>
+                    <p class="text-muted mb-4" style="line-height: 1.9;">
+                        "فرصتي" هي منصة تعليمية إلكترونية عربية متخصصة تهدف إلى تمكين الشباب وأصحاب المشروعات الصغيرة ورواد الأعمال من اكتساب المهارات العملية اللازمة لبناء مشروعات مستدامة وناجحة.
+                    </p>
+
+                    <div class="d-flex flex-column gap-3">
+                        <div class="f-subcard f-subcard-hover p-3 d-flex align-items-start gap-3">
+                            <span class="f-kpi-icon sage"><i class="fa-solid fa-book-open"></i></span>
+                            <div>
+                                <h6 class="fw-bold mb-1">محتوى تعليمي تفاعلي</h6>
+                                <p class="small text-muted mb-0">تقديم دروس منهجية في دراسات الجدوى، نماذج الأعمال، التسويق، وإدارة التكاليف.</p>
+                            </div>
+                        </div>
+                        <div class="f-subcard f-subcard-hover p-3 d-flex align-items-start gap-3">
+                            <span class="f-kpi-icon coral"><i class="fa-solid fa-clipboard-check"></i></span>
+                            <div>
+                                <h6 class="fw-bold mb-1">تقييم وأنشطة عملية</h6>
+                                <p class="small text-muted mb-0">توفير اختبارات تقييمية وتكليفات عملية تحاكي واقع سوق العمل وتتابع تقدم المتعلم.</p>
+                            </div>
+                        </div>
+                        <div class="f-subcard f-subcard-hover p-3 d-flex align-items-start gap-3">
+                            <span class="f-kpi-icon navy"><i class="fa-solid fa-comments"></i></span>
+                            <div>
+                                <h6 class="fw-bold mb-1">مجتمع تفاعلي للخبرات</h6>
+                                <p class="small text-muted mb-0">بناء مساحة نقاش منظمة لتبادل الخبرات والاستشارات بين رواد الأعمال والمدربين.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="f-card p-4">
+                    <img src="{% static 'images/about-vision.jpg' %}" alt="رؤية منصة فرصتي" class="img-fluid rounded-4 w-100 mb-4 border">
+                    <h5 class="fw-bold mb-3">أرقام المنصة الفعلية</h5>
+                    <div class="row g-3 tabular-nums">
+                        <div class="col-6">
+                            <div class="f-subcard p-3 text-center">
+                                <div class="fs-3 fw-bold text-navy">{{ platform_stats.published_courses }}</div>
+                                <div class="small text-muted">كورس منشور</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="f-subcard p-3 text-center">
+                                <div class="fs-3 fw-bold text-coral">{{ platform_stats.published_lessons }}</div>
+                                <div class="small text-muted">درس تعليمي</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="f-subcard p-3 text-center">
+                                <div class="fs-3 fw-bold text-sage-ink">{{ platform_stats.active_quizzes }}</div>
+                                <div class="small text-muted">اختبار نشط</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="f-subcard p-3 text-center">
+                                <div class="fs-3 fw-bold text-navy">{{ platform_stats.forum_topics }}</div>
+                                <div class="small text-muted">موضوع نقاش</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="f-card p-4 p-md-5 text-center" style="border-top: 3px solid var(--f-coral);">
+            <h3 class="h4 fw-bold mb-2">ابدأ استكشاف المحتوى التعليمي الآن</h3>
+            <p class="text-muted mb-4">تصفح الكورسات المتاحة أو انتقل إلى منتدى النقاش للتواصل مع المدربين ورواد الأعمال.</p>
+            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                <a href="{% url 'learning:course_list' %}" class="btn btn-forsaty-primary rounded-pill px-4">
+                    <i class="fa-solid fa-graduation-cap me-1"></i> استكشف الكورسات
+                </a>
+                <a href="{% url 'forum:topic_list' %}" class="btn btn-forsaty-accent rounded-pill px-4">
+                    <i class="fa-solid fa-comments me-1"></i> منتدى النقاش
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

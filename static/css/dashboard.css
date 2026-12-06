@@ -1,0 +1,259 @@
+/* ==========================================================================
+   Forsaty | فرصتي — Role-Distinct Dashboards Stylesheet
+   ========================================================================== */
+
+/* Role-Specific Banner Variations */
+.dash-banner-student {
+    background-color: var(--f-sage-soft);
+    color: var(--f-navy);
+    padding: 2.5rem 0;
+    border-bottom: 2px solid var(--f-sage-mid);
+    position: relative;
+    overflow: hidden;
+}
+
+.dash-banner-student::after {
+    content: '';
+    position: absolute;
+    top: -90px;
+    left: -60px;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: rgba(255, 112, 79, 0.1);
+    pointer-events: none;
+}
+
+.dash-banner-student .dash-student-summary-card {
+    background-color: var(--f-white);
+    border: 1px solid var(--f-sage-mid);
+    border-radius: 20px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--f-shadow-sm);
+}
+
+.dash-banner-teacher {
+    background-color: var(--f-navy);
+    color: var(--f-white);
+    padding: 2.5rem 0;
+    border-bottom: 3px solid var(--f-coral);
+    position: relative;
+    overflow: hidden;
+}
+
+.dash-banner-teacher::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(216, 233, 223, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+}
+
+.dash-banner-admin {
+    background-color: var(--f-navy-deep);
+    color: var(--f-white);
+    padding: 2.5rem 0;
+    border-bottom: 3px solid var(--f-coral);
+    position: relative;
+    overflow: hidden;
+}
+
+.dash-banner-admin::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 112, 79, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 112, 79, 0.05) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+}
+
+/* Dashboard Cards & KPIs */
+.dash-card {
+    background-color: var(--f-white);
+    border: 1px solid var(--f-border);
+    border-radius: var(--f-radius-md);
+    box-shadow: var(--f-shadow-xs);
+}
+
+.dash-card-accent-top {
+    border-top: 3px solid var(--f-coral);
+}
+
+.dash-card-sage-top {
+    border-top: 3px solid var(--f-sage-ink);
+}
+
+.dash-card-navy-top {
+    border-top: 3px solid var(--f-navy);
+}
+
+.dash-kpi-card {
+    background-color: var(--f-white);
+    border: 1px solid var(--f-border);
+    border-radius: var(--f-radius-md);
+    padding: 1.25rem;
+    box-shadow: var(--f-shadow-xs);
+    transition: var(--f-transition);
+    height: 100%;
+}
+
+.dash-kpi-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--f-shadow-sm);
+    border-color: #D2C7B2;
+}
+
+.dash-kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.22rem;
+    flex-shrink: 0;
+}
+
+.dash-progress-track {
+    height: 10px;
+    border-radius: var(--f-radius-pill);
+    background-color: var(--f-ivory);
+    border: 1px solid var(--f-border-light);
+    overflow: hidden;
+}
+
+.dash-progress-fill {
+    height: 100%;
+    border-radius: var(--f-radius-pill);
+    background-color: var(--f-coral);
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dash-progress-fill.sage {
+    background-color: var(--f-sage-ink);
+}
+
+.dash-progress-fill.navy {
+    background-color: var(--f-navy);
+}
+
+/* Student Vertical Activity Timeline */
+.dash-timeline {
+    position: relative;
+    padding-right: 0.25rem;
+}
+
+.dash-activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--f-border-light);
+}
+
+.dash-activity-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.dash-activity-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Charts & Stacked Breakdown */
+.dash-bar-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.38rem;
+}
+
+.dash-stacked-bar {
+    height: 14px;
+    border-radius: var(--f-radius-pill);
+    background-color: var(--f-ivory);
+    overflow: hidden;
+    display: flex;
+    border: 1px solid var(--f-border-light);
+}
+
+.dash-donut-wrap {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.dash-donut-box {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    flex-shrink: 0;
+}
+
+.dash-donut-box svg {
+    transform: rotate(-90deg);
+    width: 140px;
+    height: 140px;
+}
+
+.dash-donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+/* Quick Links */
+.dash-quick-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.82rem 1.05rem;
+    border-radius: 13px;
+    border: 1px solid var(--f-border);
+    background-color: var(--f-ivory-soft);
+    color: var(--f-navy);
+    font-weight: 700;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: var(--f-transition);
+}
+
+.dash-quick-link:hover {
+    background-color: var(--f-navy);
+    border-color: var(--f-navy);
+    color: var(--f-white);
+    transform: translateX(-3px);
+}
+
+.dash-studio-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(244, 239, 229, 0.16);
+    color: var(--f-white);
+    text-decoration: none;
+    transition: var(--f-transition);
+}
+
+.dash-studio-pill:hover {
+    background-color: rgba(255, 112, 79, 0.22);
+    border-color: var(--f-coral);
+    color: var(--f-white);
+}

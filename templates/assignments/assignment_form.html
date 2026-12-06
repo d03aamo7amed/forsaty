@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if is_edit %}تعديل واجب{% else %}إنشاء واجب جديد{% endif %} | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/assignments.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="assignment-card p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom flex-wrap gap-2">
+                    <div>
+                        <span class="f-badge f-badge-sage mb-2">
+                            إدارة التكليفات للمعلم
+                        </span>
+                        <h2 class="h3 fw-bold mb-0">
+                            {% if is_edit %}تعديل واجب: {{ assignment.title }}{% else %}إنشاء واجب / تكليف جديد{% endif %}
+                        </h2>
+                    </div>
+                    <a href="{% url 'assignments:manage_assignments' %}" class="btn btn-outline-navy rounded-pill px-3">
+                        <i class="fa-solid fa-arrow-right me-1"></i> العودة لإدارة التكليفات
+                    </a>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="{{ form.title.id_for_label }}" class="form-label">
+                                {{ form.title.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <div class="text-danger small mt-1">{{ form.title.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.course.id_for_label }}" class="form-label">
+                                {{ form.course.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.course }}
+                            {% if form.course.errors %}
+                                <div class="text-danger small mt-1">{{ form.course.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.lesson.id_for_label }}" class="form-label">
+                                {{ form.lesson.label }}
+                            </label>
+                            {{ form.lesson }}
+                            {% if form.lesson.errors %}
+                                <div class="text-danger small mt-1">{{ form.lesson.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                {{ form.description.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger small mt-1">{{ form.description.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.instructions.id_for_label }}" class="form-label">
+                                {{ form.instructions.label }}
+                            </label>
+                            {{ form.instructions }}
+                            {% if form.instructions.errors %}
+                                <div class="text-danger small mt-1">{{ form.instructions.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.due_date.id_for_label }}" class="form-label">
+                                {{ form.due_date.label }}
+                            </label>
+                            {{ form.due_date }}
+                            <div class="form-text">اتركه فارغاً إذا كان التسليم مفتوحاً دون موعد محدد.</div>
+                            {% if form.due_date.errors %}
+                                <div class="text-danger small mt-1">{{ form.due_date.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="{{ form.max_score.id_for_label }}" class="form-label">
+                                {{ form.max_score.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.max_score }}
+                            {% if form.max_score.errors %}
+                                <div class="text-danger small mt-1">{{ form.max_score.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.attachment.id_for_label }}" class="form-label">
+                                {{ form.attachment.label }}
+                            </label>
+                            {% if is_edit and assignment.attachment and has_attachment %}
+                                <div class="mb-2 small">
+                                    <span class="text-muted">الملف الحالي:</span>
+                                    <a href="{{ assignment.attachment.url }}" target="_blank" rel="noopener noreferrer" class="fw-semibold" dir="ltr">
+                                        {{ assignment.attachment.name }}
+                                    </a>
+                                </div>
+                            {% endif %}
+                            {{ form.attachment }}
+                            <div class="form-text">الحد الأقصى لحجم الملف 10 ميجابايت (PDF, Word, PowerPoint, Excel, TXT, ZIP, RAR, صور).</div>
+                            {% if form.attachment.errors %}
+                                <div class="text-danger small mt-1">{{ form.attachment.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="f-subcard p-3 mt-1">
+                                <div class="form-check form-switch m-0">
+                                    {{ form.allow_late_submission }}
+                                    <label class="form-check-label fw-semibold" for="{{ form.allow_late_submission.id_for_label }}">
+                                        {{ form.allow_late_submission.label }}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="f-subcard p-3 mt-1">
+                                <div class="form-check form-switch m-0">
+                                    {{ form.is_published }}
+                                    <label class="form-check-label fw-semibold" for="{{ form.is_published.id_for_label }}">
+                                        {{ form.is_published.label }}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a href="{% url 'assignments:manage_assignments' %}" class="btn btn-outline-navy rounded-pill px-4">إلغاء</a>
+                        <button type="submit" class="btn btn-forsaty-primary rounded-pill px-4 fw-bold">
+                            <i class="fa-solid fa-floppy-disk me-2"></i>
+                            {% if is_edit %}حفظ التعديلات{% else %}حفظ الواجب{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

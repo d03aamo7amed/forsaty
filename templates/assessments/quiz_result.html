@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}نتيجة الاختبار: {{ quiz.title }} | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/assessments.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Result Summary Card -->
+    <div class="assessment-card p-4 p-md-5 mb-4" style="border-top: 4px solid {% if attempt.status == 'pending_review' %}#D48B29{% elif attempt.passed %}var(--f-sage-ink){% else %}var(--f-danger){% endif %};">
+        <div class="row align-items-center g-4">
+            <div class="col-md-4 text-center tabular-nums">
+                {% if attempt.status == 'pending_review' %}
+                    <div class="result-score-circle pending">
+                        <span class="fs-3 fw-bold">{{ attempt.score|floatformat:"-2" }}</span>
+                        <span class="small">من {{ attempt.max_score|floatformat:"-2" }}</span>
+                    </div>
+                {% elif attempt.passed %}
+                    <div class="result-score-circle passed">
+                        <span class="fs-2 fw-bold">{{ attempt.percentage|floatformat:"-2" }}%</span>
+                        <span class="small fw-semibold">ناجح</span>
+                    </div>
+                {% else %}
+                    <div class="result-score-circle failed">
+                        <span class="fs-2 fw-bold">{{ attempt.percentage|floatformat:"-2" }}%</span>
+                        <span class="small fw-semibold">لم يجتز</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-8">
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="f-badge f-badge-ivory">
+                        المحاولة #{{ attempt.attempt_number }}
+                    </span>
+                    {% if attempt.status == 'pending_review' %}
+                        <span class="f-badge f-badge-warning">
+                            <i class="fa-solid fa-hourglass-half"></i> بانتظار تصحيح الأسئلة المقالية
+                        </span>
+                    {% elif attempt.passed %}
+                        <span class="f-badge f-badge-sage">
+                            <i class="fa-solid fa-trophy"></i> اجتزت الاختبار بنجاح
+                        </span>
+                    {% else %}
+                        <span class="f-badge f-badge-danger">
+                            <i class="fa-solid fa-circle-xmark"></i> أقل من نسبة النجاح المطلوبة ({{ quiz.pass_mark }}%)
+                        </span>
+                    {% endif %}
+                    {% if attempt.auto_submitted %}
+                        <span class="f-badge f-badge-navy">تم التسليم تلقائياً لانتهاء الوقت</span>
+                    {% endif %}
+                </div>
+
+                <h2 class="fw-bold mb-2">{{ quiz.title }}</h2>
+                <p class="text-muted mb-3 tabular-nums">
+                    الدرجة المستحقة: <strong>{{ attempt.score|floatformat:"-2" }}</strong> من أصل <strong>{{ attempt.max_score|floatformat:"-2" }}</strong>
+                    &bull; نسبة النجاح المطلوبة: <strong>{{ quiz.pass_mark }}%</strong>
+                    &bull; تاريخ التسليم: <strong>{{ attempt.submitted_at|date:"Y/m/d H:i" }}</strong>
+                </p>
+
+                {% if attempt.teacher_feedback %}
+                    <div class="alert alert-info mb-3">
+                        <strong><i class="fa-solid fa-comment-dots me-1"></i> ملاحظات المعلم:</strong>
+                        <div class="mt-1">{{ attempt.teacher_feedback|linebreaksbr }}</div>
+                    </div>
+                {% endif %}
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'assessments:quiz_detail' quiz.pk %}" class="btn btn-outline-navy rounded-pill px-4">
+                        <i class="fa-solid fa-arrow-right me-1"></i> العودة لصفحة الاختبار
+                    </a>
+                    {% if can_retake %}
+                        <form method="post" action="{% url 'assessments:start_quiz' quiz.pk %}" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-forsaty-accent rounded-pill px-4 fw-bold">
+                                <i class="fa-solid fa-rotate-right me-1"></i> إعادة المحاولة
+                            </button>
+                        </form>
+                    {% endif %}
+                    {% if is_manager %}
+                        <a href="{% url 'assessments:grade_attempt' quiz.pk attempt.pk %}" class="btn btn-forsaty-primary rounded-pill px-4">
+                            <i class="fa-solid fa-pen-to-square me-1"></i> تصحيح / تعديل التقييم
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Answers Breakdown -->
+    <div class="assessment-card p-4">
+        <h4 class="fw-bold mb-4">
+            <i class="fa-solid fa-list-check text-coral me-2"></i> مراجعة الإجابات والدرجات
+        </h4>
+
+        <div class="d-flex flex-column gap-3">
+            {% for row in answer_rows %}
+                <div class="p-4 rounded-4 border {% if row.answer.is_correct is True %}bg-sage-soft{% elif row.answer.is_correct is False %}{% else %}f-subcard{% endif %}"
+                     style="{% if row.answer.is_correct is True %}border-color: var(--f-sage-mid) !important;{% elif row.answer.is_correct is False %}background-color: var(--f-danger-bg); border-color: #E7AEAE !important;{% endif %}">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                        <span class="fw-bold text-navy">
+                            سؤال {{ forloop.counter }}: {{ row.question.question_text }}
+                        </span>
+                        <span class="f-badge f-badge-ivory tabular-nums">
+                            الدرجة: {{ row.answer.points_earned|floatformat:"-2" }} / {{ row.question.points }}
+                        </span>
+                    </div>
+
+                    {% if row.question.question_type == 'multiple_choice' %}
+                        <div class="small mb-1">
+                            <span class="text-muted">إجابتك:</span>
+                            <strong>{{ row.answer.selected_choice.choice_text|default:"لم تتم الإجابة" }}</strong>
+                        </div>
+                        {% if row.correct_choice_text and row.answer.is_correct is False %}
+                            <div class="small text-sage-ink fw-semibold">
+                                <span>الإجابة الصحيحة:</span>
+                                <strong>{{ row.correct_choice_text }}</strong>
+                            </div>
+                        {% endif %}
+
+                    {% elif row.question.question_type == 'true_false' %}
+                        <div class="small mb-1">
+                            <span class="text-muted">إجابتك:</span>
+                            <strong>
+                                {% if row.answer.boolean_answer is True %}صح
+                                {% elif row.answer.boolean_answer is False %}خطأ
+                                {% else %}لم تتم الإجابة{% endif %}
+                            </strong>
+                        </div>
+                        {% if row.answer.is_correct is False %}
+                            <div class="small text-sage-ink fw-semibold">
+                                <span>الإجابة الصحيحة:</span>
+                                <strong>{% if row.question.correct_boolean %}صح{% else %}خطأ{% endif %}</strong>
+                            </div>
+                        {% endif %}
+
+                    {% else %}
+                        <div class="small mb-2">
+                            <span class="text-muted d-block mb-1">إجابتك المقالية:</span>
+                            <div class="p-3 bg-white rounded-3 border">
+                                {{ row.answer.text_answer|default:"لم يكتب الطالب إجابة."|linebreaksbr }}
+                            </div>
+                        </div>
+                        {% if attempt.status == 'pending_review' %}
+                            <span class="f-badge f-badge-warning">بانتظار تصحيح المعلم</span>
+                        {% endif %}
+                        {% if row.answer.teacher_comment %}
+                            <div class="small text-navy mt-2">
+                                <strong>تعليق المعلم:</strong> {{ row.answer.teacher_comment }}
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                    {% if row.question.explanation %}
+                        <div class="alert alert-info mt-3 mb-0" role="note">
+                            <strong><i class="fa-solid fa-lightbulb ms-1"></i>تفسير الإجابة:</strong> {{ row.question.explanation|linebreaksbr }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

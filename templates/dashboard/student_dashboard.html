@@ -1,0 +1,402 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}لوحة تحكم الطالب | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Student Workspace Header (Sage + Ivory + Coral Learning Experience) -->
+<section class="dash-banner-student">
+    <div class="container position-relative" style="z-index: 1;">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="f-badge f-badge-sage border mb-2" style="border-color: var(--f-sage-mid) !important;">
+                    <i class="fa-solid fa-user-graduate"></i> مساحة التعلم الشخصية للطالب
+                </span>
+                <h1 class="h2 fw-bold text-navy mb-2">مرحباً {{ user.get_full_name|default:user.username }}</h1>
+                <p class="text-muted mb-3" style="max-width: 620px;">
+                    تابع تقدمك في الكورسات، راجع نتائج اختباراتك، أنجز التكليفات في مواعيدها، وشارك في نقاشات رواد الأعمال.
+                </p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{% url 'learning:course_list' %}" class="btn btn-forsaty-accent rounded-pill px-4 fw-bold">
+                        <i class="fa-solid fa-graduation-cap me-1"></i> تصفح الكورسات
+                    </a>
+                    <a href="{% url 'assessments:quiz_list' %}" class="btn btn-forsaty-primary rounded-pill px-4">
+                        <i class="fa-solid fa-clipboard-check me-1"></i> الاختبارات
+                    </a>
+                    <a href="{% url 'assignments:assignment_list' %}" class="btn btn-outline-navy rounded-pill px-4">
+                        <i class="fa-solid fa-tasks me-1"></i> التكليفات
+                    </a>
+                    <a href="{% url 'forum:topic_list' %}" class="btn btn-outline-navy rounded-pill px-4">
+                        <i class="fa-solid fa-comments me-1"></i> المنتدى
+                    </a>
+                </div>
+            </div>
+
+            <!-- Overall Progress Ring Summary -->
+            <div class="col-lg-4">
+                <div class="dash-student-summary-card d-flex align-items-center gap-3">
+                    <div class="f-ring-wrap" style="width: 96px; height: 96px;">
+                        <svg class="f-ring-svg" viewBox="0 0 100 100">
+                            <circle class="f-ring-bg light" cx="50" cy="50" r="42"></circle>
+                            <circle class="f-ring-val sage-ink" cx="50" cy="50" r="42" data-ring-pct="{{ course_stats.overall_pct }}"></circle>
+                        </svg>
+                        <div class="f-ring-center">
+                            <span class="fs-5 fw-bold text-navy tabular-nums">{{ course_stats.overall_pct }}%</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="small text-muted fw-semibold">الإنجاز الكلي للدروس</div>
+                        <div class="fs-5 fw-bold text-navy tabular-nums">
+                            {{ course_stats.completed_lessons }} من {{ course_stats.total_lessons }} درس
+                        </div>
+                        <div class="small text-sage-ink fw-semibold tabular-nums mt-1">
+                            <i class="fa-solid fa-book-open-reader me-1"></i>
+                            كورسات مكتملة: {{ course_stats.completed_courses }} / {{ course_stats.total_courses }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <!-- KPI Cards -->
+        <div class="row g-3 mb-4 tabular-nums">
+            <div class="col-sm-6 col-lg-3">
+                <div class="dash-kpi-card d-flex align-items-center gap-3">
+                    <div class="dash-kpi-icon f-kpi-icon coral">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small">نسبة إنجاز الدروس</div>
+                        <div class="fs-4 fw-bold text-navy">{{ course_stats.overall_pct }}%</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">{{ course_stats.completed_lessons }} من {{ course_stats.total_lessons }} درس</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="dash-kpi-card d-flex align-items-center gap-3">
+                    <div class="dash-kpi-icon f-kpi-icon sage">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small">الاختبارات المجتازة</div>
+                        <div class="fs-4 fw-bold text-sage-ink">{{ quiz_stats.passed_attempts }}</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">
+                            المتوسط: {% if quiz_stats.avg_pct is not None %}{{ quiz_stats.avg_pct }}%{% else %}لا توجد نتائج بعد{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="dash-kpi-card d-flex align-items-center gap-3">
+                    <div class="dash-kpi-icon f-kpi-icon navy">
+                        <i class="fa-solid fa-tasks"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small">الواجبات المسلمة / المصححة</div>
+                        <div class="fs-4 fw-bold text-navy">{{ assign_stats.submitted|add:assign_stats.graded }} / {{ assign_stats.total }}</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">
+                            {% if avg_assignment_pct is not None %}متوسط التقييم: {{ avg_assignment_pct }}%{% else %}قيد المتابعة: {{ assign_stats.not_submitted }}{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="dash-kpi-card d-flex align-items-center gap-3">
+                    <div class="dash-kpi-icon f-kpi-icon danger">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small">واجبات متأخرة / معلقة</div>
+                        <div class="fs-4 fw-bold text-danger">{{ assign_stats.overdue }}</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">لم يسلّم: {{ assign_stats.not_submitted }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Main Column -->
+            <div class="col-lg-8">
+                <!-- Courses Progress -->
+                <div class="dash-card dash-card-sage-top p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <h4 class="fw-bold mb-0">
+                            <i class="fa-solid fa-chart-simple text-coral me-2"></i> الكورسات والتقدم الدراسي
+                        </h4>
+                        <a href="{% url 'learning:course_list' %}" class="btn btn-sm btn-outline-navy rounded-pill px-3">جميع الكورسات</a>
+                    </div>
+
+                    {% if course_progress_list %}
+                        <div class="d-flex flex-column gap-3">
+                            {% for item in course_progress_list %}
+                                <div class="p-3 f-subcard f-subcard-hover">
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                        <div>
+                                            <a href="{% url 'learning:course_detail' item.course.pk %}" class="fw-bold text-navy text-decoration-none">
+                                                {{ item.course.title }}
+                                            </a>
+                                            <div class="small text-muted tabular-nums">
+                                                المدرب: {{ item.course.instructor.get_full_name|default:item.course.instructor.username }}
+                                                &bull; {{ item.completed_lessons }} / {{ item.total_lessons }} درس مكتمل
+                                            </div>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="f-badge tabular-nums {% if item.percentage == 100 %}f-badge-sage{% elif item.percentage > 0 %}f-badge-coral{% else %}f-badge-ivory{% endif %}">
+                                                {{ item.percentage }}%
+                                            </span>
+                                            <a href="{% url 'learning:course_detail' item.course.pk %}" class="btn btn-sm btn-outline-navy rounded-pill px-3">
+                                                متابعة
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <div class="dash-progress-track">
+                                        <div class="dash-progress-fill {% if item.percentage == 100 %}sage{% endif %}" style="width: {{ item.percentage }}%;"></div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4 text-muted">لا توجد كورسات منشورة حالياً.</div>
+                    {% endif %}
+                </div>
+
+                <!-- Quiz Results -->
+                <div class="dash-card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <h4 class="fw-bold mb-0">
+                            <i class="fa-solid fa-award text-sage-ink me-2"></i> نتائج الاختبارات الأخيرة
+                        </h4>
+                        <a href="{% url 'assessments:quiz_list' %}" class="btn btn-sm f-btn-sage rounded-pill px-3">
+                            الاختبارات المتاحة ({{ quiz_stats.active_quizzes }})
+                        </a>
+                    </div>
+
+                    {% if recent_attempts %}
+                        <div class="f-table-wrap">
+                            <div class="table-responsive">
+                                <table class="table f-table align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>الاختبار</th>
+                                            <th>المحاولة</th>
+                                            <th>الحالة</th>
+                                            <th>الدرجة</th>
+                                            <th class="text-center">التفاصيل</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for att in recent_attempts %}
+                                            <tr>
+                                                <td>
+                                                    <div class="fw-semibold">{{ att.quiz.title }}</div>
+                                                    {% if att.quiz.course %}
+                                                        <div class="small text-muted">{{ att.quiz.course.title }}</div>
+                                                    {% endif %}
+                                                </td>
+                                                <td class="small tabular-nums">#{{ att.attempt_number }}</td>
+                                                <td>
+                                                    {% if att.status == 'graded' %}
+                                                        {% if att.passed %}
+                                                            <span class="f-badge f-badge-sage">ناجح</span>
+                                                        {% else %}
+                                                            <span class="f-badge f-badge-danger">لم يجتز</span>
+                                                        {% endif %}
+                                                    {% elif att.status == 'pending_review' %}
+                                                        <span class="f-badge f-badge-warning">بانتظار التصحيح</span>
+                                                    {% else %}
+                                                        <span class="f-badge f-badge-navy">قيد الحل</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td class="fw-semibold tabular-nums">
+                                                    {% if att.status == 'graded' %}
+                                                        {{ att.score }} / {{ att.max_score }} ({{ att.percentage }}%)
+                                                    {% else %}
+                                                        —
+                                                    {% endif %}
+                                                </td>
+                                                <td class="text-center">
+                                                    {% if att.is_submitted %}
+                                                        <a href="{% url 'assessments:quiz_result' att.pk %}" class="btn btn-sm btn-outline-navy rounded-pill px-3">النتيجة</a>
+                                                    {% else %}
+                                                        <a href="{% url 'assessments:take_quiz' att.pk %}" class="btn btn-sm btn-forsaty-primary rounded-pill px-3">متابعة</a>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4 text-muted">
+                            لم تقم بإجراء أي اختبار بعد.
+                            <div class="mt-2">
+                                <a href="{% url 'assessments:quiz_list' %}" class="btn btn-sm btn-forsaty-primary rounded-pill px-3">استكشف الاختبارات</a>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Assignments & Submissions -->
+                <div class="dash-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <h4 class="fw-bold mb-0">
+                            <i class="fa-solid fa-file-signature text-coral me-2"></i> الواجبات والتسليمات
+                        </h4>
+                        <a href="{% url 'assignments:assignment_list' %}" class="btn btn-sm btn-outline-navy rounded-pill px-3">جميع التكليفات</a>
+                    </div>
+
+                    {% if assignment_items %}
+                        <div class="f-table-wrap">
+                            <div class="table-responsive">
+                                <table class="table f-table align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>الواجب</th>
+                                            <th>الموعد النهائي</th>
+                                            <th>الحالة</th>
+                                            <th>الدرجة</th>
+                                            <th class="text-center">الإجراء</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in assignment_items %}
+                                            <tr>
+                                                <td>
+                                                    <div class="fw-semibold">{{ item.assignment.title }}</div>
+                                                    <div class="small text-muted">{{ item.assignment.course.title }}</div>
+                                                </td>
+                                                <td class="small tabular-nums">
+                                                    {% if item.assignment.due_date %}
+                                                        <span class="{% if item.is_overdue %}text-danger fw-semibold{% else %}text-muted{% endif %}">
+                                                            {{ item.assignment.due_date|date:"Y/m/d H:i" }}
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="text-muted">مفتوح</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if item.status_code == 'graded' %}
+                                                        <span class="f-badge f-badge-sage">{{ item.status_label }}</span>
+                                                    {% elif item.status_code == 'submitted' %}
+                                                        <span class="f-badge f-badge-navy">{{ item.status_label }}</span>
+                                                    {% elif item.status_code == 'late' %}
+                                                        <span class="f-badge f-badge-warning">{{ item.status_label }}</span>
+                                                    {% elif item.status_code == 'overdue' %}
+                                                        <span class="f-badge f-badge-danger">{{ item.status_label }}</span>
+                                                    {% else %}
+                                                        <span class="f-badge f-badge-ivory">{{ item.status_label }}</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td class="fw-semibold tabular-nums">
+                                                    {% if item.submission and item.submission.is_graded %}
+                                                        {{ item.submission.grade }} / {{ item.assignment.max_score }}
+                                                    {% else %}
+                                                        —
+                                                    {% endif %}
+                                                </td>
+                                                <td class="text-center">
+                                                    <a href="{% url 'assignments:assignment_detail' item.assignment.pk %}" class="btn btn-sm btn-outline-navy rounded-pill px-3">التفاصيل</a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4 text-muted">لا توجد واجبات منشورة حالياً.</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right Sidebar Column -->
+            <div class="col-lg-4">
+                <!-- Recent Activities -->
+                <div class="dash-card p-4 mb-4">
+                    <h5 class="fw-bold mb-3">
+                        <i class="fa-solid fa-bolt text-coral me-2"></i> آخر النشاطات
+                    </h5>
+                    {% if recent_activities %}
+                        <div class="dash-timeline">
+                            {% for act in recent_activities %}
+                                <div class="dash-activity-item">
+                                    <div class="dash-activity-icon bg-ivory text-navy">
+                                        <i class="fa-solid {{ act.icon }}"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <a href="{{ act.url }}" class="fw-semibold text-navy text-decoration-none d-block small">
+                                            {{ act.title }}
+                                        </a>
+                                        <div class="text-muted tabular-nums" style="font-size: 0.78rem;">
+                                            {{ act.subtitle }} &bull; {{ act.timestamp|date:"Y/m/d H:i" }}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted small mb-0">لا توجد نشاطات مسجلة بعد — ابدأ باستكشاف الكورسات أو حل الاختبارات.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Latest Forum Discussions -->
+                <div class="dash-card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="fa-solid fa-comments text-navy me-2"></i> أحدث النقاشات
+                        </h5>
+                        <a href="{% url 'forum:topic_create' %}" class="btn btn-sm btn-outline-navy rounded-pill px-3">موضوع جديد</a>
+                    </div>
+                    {% if latest_topics %}
+                        <div class="d-flex flex-column gap-2">
+                            {% for topic in latest_topics %}
+                                <a href="{% url 'forum:topic_detail' topic.pk %}" class="p-3 f-subcard f-subcard-hover text-decoration-none text-navy">
+                                    <div class="fw-bold small mb-1">{{ topic.title|truncatechars:60 }}</div>
+                                    <div class="d-flex justify-content-between align-items-center text-muted" style="font-size: 0.76rem;">
+                                        <span>{{ topic.creator.get_full_name|default:topic.creator.username }}</span>
+                                        <span class="tabular-nums"><i class="fa-regular fa-comment-dots me-1"></i> {{ topic.replies_count }} رد</span>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted small mb-0">لا توجد نقاشات في المنتدى بعد.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Student Quick Shortcuts -->
+                <div class="dash-card p-4">
+                    <h5 class="fw-bold mb-3">روابط سريعة</h5>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'learning:course_list' %}" class="dash-quick-link">
+                            <span><i class="fa-solid fa-graduation-cap me-2"></i> استكشاف الكورسات</span>
+                            <i class="fa-solid fa-angle-left"></i>
+                        </a>
+                        <a href="{% url 'assessments:quiz_list' %}" class="dash-quick-link">
+                            <span><i class="fa-solid fa-clipboard-check me-2"></i> الاختبارات التقييمية</span>
+                            <i class="fa-solid fa-angle-left"></i>
+                        </a>
+                        <a href="{% url 'assignments:assignment_list' %}" class="dash-quick-link">
+                            <span><i class="fa-solid fa-tasks me-2"></i> التكليفات العملية</span>
+                            <i class="fa-solid fa-angle-left"></i>
+                        </a>
+                        <a href="{% url 'accounts_app:profile' %}" class="dash-quick-link">
+                            <span><i class="fa-solid fa-id-card me-2"></i> الملف الشخصي</span>
+                            <i class="fa-solid fa-angle-left"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

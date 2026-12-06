@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}دليل الاستخدام | منصة فرصتي{% endblock %}
+{% block extra_css %}
+<style>
+.guide-hero{background:linear-gradient(130deg,var(--f-navy-deep) 0%,var(--f-navy) 65%,var(--f-navy-light) 100%);color:var(--f-white);border-radius:var(--f-radius-lg);padding:clamp(28px,5vw,52px);position:relative;overflow:hidden;border-bottom:3px solid var(--f-coral);box-shadow:var(--f-shadow-md)}
+.guide-hero:after{content:"";position:absolute;width:240px;height:240px;border:1px solid rgba(255,255,255,.14);border-radius:50%;left:-70px;top:-90px;box-shadow:0 0 0 28px rgba(255,255,255,.04),0 0 0 58px rgba(255,255,255,.025)}
+.guide-hero h1{color:var(--f-white)}
+.guide-kicker{display:inline-flex;align-items:center;gap:.45rem;background:rgba(216,233,223,.16);color:var(--f-sage);border:1px solid rgba(216,233,223,.3);padding:.3rem .9rem;border-radius:var(--f-radius-pill);font-weight:800;font-size:.82rem;letter-spacing:.03em}
+.guide-card{height:100%;background:var(--f-white);border:1px solid var(--f-border);border-radius:var(--f-radius-md);padding:24px;box-shadow:var(--f-shadow-xs)}
+.guide-icon{width:46px;height:46px;border-radius:14px;background:var(--f-sage);color:var(--f-sage-ink);display:inline-flex;align-items:center;justify-content:center;font-size:1.15rem}
+.guide-card h2,.guide-card h3{font-size:1.22rem;font-weight:800;color:var(--f-navy);margin:14px 0 10px;padding-right:.65rem;border-right:3.5px solid var(--f-coral)}
+.guide-card p,.guide-card li{color:var(--f-text-secondary);line-height:1.9}
+.guide-card strong{color:var(--f-navy)}
+.guide-step{padding-right:1.2rem;margin-bottom:.6rem}
+.guide-table th{background:var(--f-navy);color:var(--f-white);white-space:nowrap;font-family:'Cairo',sans-serif;font-weight:800}
+.guide-table td,.guide-table th{padding:13px;vertical-align:middle;border-color:var(--f-border)}
+.guide-table tbody tr:hover{background:var(--f-ivory-soft)}
+.guide-note{background:var(--f-coral-soft);border-right:4px solid var(--f-coral-ink);border-radius:12px;padding:16px;color:var(--f-navy);font-weight:600}
+.guide-link{color:var(--f-coral-ink);font-weight:700;text-decoration:underline}
+.guide-link:hover{color:var(--f-navy)}
+.guide-section-title{font-weight:900;color:var(--f-navy);margin:2rem 0 1rem;padding-right:.75rem;border-right:4px solid var(--f-coral)}
+@media print{.forsaty-header,.forsaty-footer,.no-print{display:none!important}.guide-card{box-shadow:none;break-inside:avoid}.guide-hero{background:var(--f-navy)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+{% endblock %}
+{% block content %}
+<section class="container py-4 py-lg-5">
+  <div class="guide-hero mb-4 mb-lg-5">
+    <div class="position-relative" style="z-index:1;max-width:760px">
+      <div class="guide-kicker mb-2"><i class="fa-solid fa-compass"></i> WELCOME TO FORSATY</div>
+      <h1 class="display-5 fw-bold mb-3">دليل استخدام منصة فرصتي</h1>
+      <p class="lead mb-4" style="color:#F4EFE5;line-height:1.9">دليل عملي متكامل للتعرف على المنصة، واستخدامها كطالب أو معلم أو مسؤول، والاطلاع على فريق إعداد المشروع.</p>
+      <div class="d-flex flex-wrap gap-2 no-print">
+        <a href="#student" class="btn btn-light rounded-pill px-4 fw-bold text-navy">دليل الطالب</a>
+        <a href="#teacher" class="btn btn-hero-outline-light rounded-pill px-4 fw-bold">دليل المعلم</a>
+        <a href="#team" class="btn btn-hero-outline-light rounded-pill px-4 fw-bold">فريق المشروع</a>
+        <button type="button" onclick="window.print()" class="btn btn-forsaty-accent rounded-pill px-4 fw-bold"><i class="fa-solid fa-print ms-1"></i> طباعة الدليل</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7"><div class="guide-card">
+      <span class="guide-icon"><i class="fa-solid fa-bullseye"></i></span>
+      <h2>اسم البيئة وهدفها</h2>
+      <p><strong>اسم البيئة:</strong> فرصتي (Forsaty) – منصة تعليمية لريادة الأعمال وإدارة المشروعات الصغيرة.</p>
+      <p class="mb-0"><strong>الهدف:</strong> مساعدة المتعلم على الانتقال من فكرة المشروع إلى التخطيط والتنفيذ والتقييم، من خلال دروس متعددة الوسائط، واختبارات متنوعة، وأنشطة عملية، ومنتدى للنقاش، ولوحات متابعة للطالب والمعلم والإدارة.</p>
+    </div></div>
+    <div class="col-lg-5"><div class="guide-card">
+      <span class="guide-icon"><i class="fa-solid fa-link"></i></span>
+      <h2>رابط البيئة</h2>
+      <p class="mb-2">رابط التشغيل المحلي أثناء تشغيل المشروع:</p>
+      <a class="guide-link" href="http://127.0.0.1:8000/" target="_blank" rel="noopener">http://127.0.0.1:8000/</a>
+      <div class="guide-note mt-3">هذا رابط محلي يعمل على جهاز التشغيل فقط. لم يتم نشر المنصة على استضافة عامة بعد؛ لذلك لا يُعد رابطًا عامًا مفعلًا يمكن فتحه من أجهزة أخرى.</div>
+    </div></div>
+  </div>
+
+  <h2 class="guide-section-title" id="student">استخدام الطالب</h2>
+  <div class="guide-card mb-4">
+    <ol class="mb-0">
+      <li class="guide-step">افتح رابط المنصة، ثم اختر <strong>إنشاء حساب جديد</strong> وأدخل بياناتك.</li>
+      <li class="guide-step">سجّل الدخول باستخدام اسم المستخدم وكلمة المرور.</li>
+      <li class="guide-step">افتح صفحة <strong>الكورسات</strong> واختر المستوى المناسب: مبتدئ أو متوسط أو متقدم.</li>
+      <li class="guide-step">افتح الكورس ثم اختر الدرس. اقرأ المحتوى النصي وشاهد الصور والفيديوهات أو الروابط التعليمية المتاحة، وراجع أهداف الدرس والنشاط التطبيقي وسؤال التفكير.</li>
+      <li class="guide-step">انتقل إلى الاختبارات للإجابة عن أسئلة الاختيار من متعدد والصح والخطأ والأسئلة المقالية.</li>
+      <li class="guide-step">افتح التكليف واقرأ التعليمات، ثم أرسل إجابتك بالطريقة المطلوبة: نص أو رابط أو ملف. يتضمن كل مستوى مشروعًا ختاميًا تطبيقيًا بمراحل ومعايير تقييم.</li>
+      <li class="guide-step">استخدم منتدى المناقشة لطرح الأسئلة والرد على موضوعات الزملاء.</li>
+      <li class="guide-step">تابع تقدمك ونتائجك من لوحة تحكم الطالب، ثم سجّل الخروج عند الانتهاء.</li>
+    </ol>
+  </div>
+
+  <h2 class="guide-section-title" id="teacher">استخدام المعلم</h2>
+  <div class="guide-card mb-4">
+    <ol class="mb-0">
+      <li class="guide-step">سجّل الدخول بحساب يمتلك صلاحية <strong>معلم</strong>.</li>
+      <li class="guide-step">افتح لوحة المعلم أو إدارة الكورسات، وأنشئ كورسًا وحدد عنوانه ووصفه ومستواه وأهدافه.</li>
+      <li class="guide-step">أضف الدروس بالترتيب، وأدخل النصوص وأرفق الصور أو ملفات الفيديو أو روابط الفيديو والمصادر التعليمية، وحدد الأهداف السلوكية والربط بالخبرات السابقة والنشاط التطبيقي وسؤال التفكير والزمن المتوقع.</li>
+      <li class="guide-step">من إدارة الاختبارات، أنشئ اختبارًا وأضف أسئلة اختيار من متعدد أو صح وخطأ أو أسئلة مقالية، وأدخل تفسيرًا تعليميًا لكل سؤال لتظهر تغذية راجعة بعد التسليم.</li>
+      <li class="guide-step">من إدارة التكليفات، أنشئ نشاطًا واكتب التعليمات وحدد الدرجة والموعد وطريقة التسليم.</li>
+      <li class="guide-step">راجع تسليمات الطلاب وصحح الإجابات المقالية والتكليفات، ثم أضف الدرجات والملاحظات.</li>
+      <li class="guide-step">استخدم المنتدى للرد على استفسارات المتعلمين، ولوحة التحكم لمتابعة النشاط.</li>
+    </ol>
+  </div>
+
+  <h2 class="guide-section-title">مسؤول المنصة وحسابات التجربة</h2>
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6"><div class="guide-card">
+      <span class="guide-icon"><i class="fa-solid fa-user-shield"></i></span>
+      <h2>مسؤول المنصة</h2>
+      <p>يمكن لمسؤول المنصة إدارة المستخدمين والأدوار والمحتوى من لوحة الإدارة.</p>
+      <p class="mb-0"><strong>لوحة الإدارة المحلية:</strong> <a class="guide-link" href="/admin/">/admin/</a></p>
+    </div></div>
+    <div class="col-lg-6"><div class="guide-card">
+      <span class="guide-icon"><i class="fa-solid fa-key"></i></span>
+      <h2>حسابات التجربة</h2>
+      <div class="table-responsive"><table class="table table-bordered guide-table mb-2">
+        <thead><tr><th>الدور</th><th>اسم المستخدم</th><th>كلمة المرور</th></tr></thead>
+        <tbody>
+          <tr><td>طالب تجريبي</td><td><code>student_demo</code></td><td><code>ForsatyStudent2026!</code></td></tr>
+          <tr><td>مسؤول المنصة</td><td><code>admin_demo</code></td><td><code>ForsatyAdmin2026!</code></td></tr>
+        </tbody>
+      </table></div>
+      <p class="small mb-0">إذا كان الحساب موجودًا مسبقًا فقد لا تتغير كلمة مروره عند تشغيل الإعداد؛ يجب تجربة بيانات الدخول على جهاز التشغيل قبل التسليم.</p>
+    </div></div>
+  </div>
+
+  <h2 class="guide-section-title" id="team">فريق إعداد المشروع وتوزيع الأدوار</h2>
+  <div class="guide-card mb-4">
+    <p><strong>اسم المجموعة:</strong> مجموعة مشروع فرصتي</p>
+    <div class="table-responsive"><table class="table table-bordered table-hover guide-table mb-0">
+      <thead><tr><th style="width:60px">م</th><th>اسم العضوة</th><th>الدور في المشروع</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>رجاء عادل السيد إبراهيم</td><td>تأسيس المشروع، الإعداد والتجهيز، إعداد التوثيق ودليل الاستخدام، ومتابعة تكامل أجزاء المنصة.</td></tr>
+        <tr><td>2</td><td>رنوة وائل فايز</td><td>تصميم الواجهة الرئيسية وتحسين تجربة المستخدم.</td></tr>
+        <tr><td>3</td><td>دعاء محمد عدلي</td><td>الحسابات والتسجيل وتسجيل الدخول وإدارة الصلاحيات.</td></tr>
+        <tr><td>4</td><td>داليا عادل محمد</td><td>إعداد الكورسات والدروس وتنظيم المحتوى التعليمي.</td></tr>
+        <tr><td>5</td><td>إسراء محمد مصطفى</td><td>إعداد الاختبارات والأسئلة وأنواعها ومتابعة التصحيح.</td></tr>
+        <tr><td>6</td><td>إسراء رجب عزام</td><td>إعداد التكليفات ورفع الملفات والروابط ومتابعة التسليمات.</td></tr>
+        <tr><td>7</td><td>إيمان أحمد مخلوف</td><td>المنتدى والمناقشات ولوحات التحكم ومتابعة عرض البيانات.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="guide-card mb-4">
+    <h2 class="h5 fw-bold">الوصول إلى المنصة</h2>
+    <p class="mb-0">يُستخدم رابط المنصة المنشور على الاستضافة للوصول من أجهزة الطالب والمعلم. أثناء التطوير المحلي يكون عنوان التشغيل هو <code>http://127.0.0.1:8000/</code>، ويُحدّث رابط هذه الصفحة بعد إتمام النشر والتحقق من عمله.</p>
+  </div>
+  <div class="text-center no-print"><a href="{% url 'core:home' %}" class="btn btn-forsaty-accent rounded-pill px-4 fw-bold">العودة إلى الصفحة الرئيسية</a></div>
+</section>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}الاختبارات التقييمية | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/assessments.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container position-relative" style="z-index: 1;">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">الرئيسية</a></li>
+                <li class="breadcrumb-item active" aria-current="page">الاختبارات</li>
+            </ol>
+        </nav>
+
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <div class="page-banner-eyebrow">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                    <span>نظام التقييم والاختبارات</span>
+                </div>
+                <h1 class="h2 fw-bold mb-2">اختبر معلوماتك وطوّر مهاراتك الريادية</h1>
+                <p class="page-banner-lead mb-0">
+                    تقييمات إلكترونية شاملة مرتبطة بالكورسات والدروس مع تصحيح فوري للأسئلة الموضوعية ومراجعة المعلم للأسئلة المقالية.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                {% if can_manage_quizzes %}
+                    <a href="{% url 'assessments:manage_quizzes' %}" class="btn btn-forsaty-accent fw-bold px-4 py-2 rounded-pill">
+                        <i class="fa-solid fa-sliders me-2"></i> إدارة الاختبارات (للمعلم)
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <!-- Search & Filter -->
+        <div class="f-filter-bar mb-4">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label for="quizSearch" class="form-label small text-muted">ابحث عن اختبار</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="quizSearch" name="q" value="{{ query }}" class="form-control" placeholder="اكتب اسم الاختبار أو الكورس...">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="courseFilter" class="form-label small text-muted">تصفية حسب الكورس</label>
+                    <select id="courseFilter" name="course" class="form-select">
+                        <option value="">جميع الكورسات</option>
+                        {% for c in courses_for_filter %}
+                            <option value="{{ c.pk }}" {% if course_filter == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-forsaty-primary flex-grow-1 rounded-pill">
+                        <i class="fa-solid fa-filter me-1"></i> تصفية
+                    </button>
+                    {% if query or course_filter %}
+                        <a href="{% url 'assessments:quiz_list' %}" class="btn btn-outline-navy rounded-pill">إعادة</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        {% if quizzes %}
+            <div class="row g-4">
+                {% for quiz in quizzes %}
+                    <div class="col-lg-4 col-md-6">
+                        <article class="quiz-grid-card p-4">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                <span class="f-badge f-badge-navy">
+                                    {% if quiz.course %}
+                                        <i class="fa-solid fa-graduation-cap"></i> {{ quiz.course.title|truncatechars:26 }}
+                                    {% else %}
+                                        <i class="fa-solid fa-clipboard-list"></i> اختبار عام
+                                    {% endif %}
+                                </span>
+                                {% if quiz.time_limit_minutes %}
+                                    <span class="f-badge f-badge-ivory tabular-nums">
+                                        <i class="fa-regular fa-clock text-coral"></i> {{ quiz.time_limit_minutes }} د
+                                    </span>
+                                {% else %}
+                                    <span class="f-badge f-badge-ivory">وقت مفتوح</span>
+                                {% endif %}
+                            </div>
+
+                            <h3 class="h5 fw-bold mb-2">{{ quiz.title }}</h3>
+                            {% if quiz.lesson %}
+                                <div class="small text-sage-ink fw-semibold mb-2">
+                                    <i class="fa-solid fa-book-open me-1"></i> الدرس: {{ quiz.lesson.title }}
+                                </div>
+                            {% endif %}
+                            <p class="text-muted small mb-3 flex-grow-1" style="line-height: 1.8;">
+                                {{ quiz.description|default:"اختبار تقييمي لقياس استيعابك وتطبيقك لمهارات المسار التدريبي."|truncatechars:120 }}
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-2 small text-muted mb-3 pb-3 border-bottom tabular-nums">
+                                <span><i class="fa-solid fa-circle-question text-navy me-1"></i> {{ quiz.questions_count }} سؤال</span>
+                                <span>&bull;</span>
+                                <span><i class="fa-solid fa-star text-coral me-1"></i> {{ quiz.actual_total_points }} درجة</span>
+                                <span>&bull;</span>
+                                <span><i class="fa-solid fa-check-double text-sage-ink me-1"></i> النجاح {{ quiz.pass_mark }}%</span>
+                            </div>
+
+                            {% if user.is_authenticated and quiz.latest_attempt %}
+                                <div class="mb-3">
+                                    {% if quiz.active_attempt %}
+                                        <span class="f-badge f-badge-navy w-100 justify-content-center py-2">
+                                            لديك محاولة مفتوحة قيد الحل
+                                        </span>
+                                    {% elif quiz.latest_attempt.status == 'pending_review' %}
+                                        <span class="f-badge f-badge-warning w-100 justify-content-center py-2">
+                                            آخر محاولة: بانتظار تصحيح المعلم
+                                        </span>
+                                    {% elif quiz.latest_attempt.passed %}
+                                        <span class="f-badge f-badge-sage w-100 justify-content-center py-2">
+                                            اجتزت الاختبار ({{ quiz.latest_attempt.percentage|floatformat:"-2" }}%)
+                                        </span>
+                                    {% else %}
+                                        <span class="f-badge f-badge-danger w-100 justify-content-center py-2">
+                                            آخر نتيجة: {{ quiz.latest_attempt.percentage|floatformat:"-2" }}%
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+
+                            <div class="d-grid mt-auto">
+                                <a href="{% url 'assessments:quiz_detail' quiz.pk %}" class="btn btn-forsaty-primary rounded-pill">
+                                    عرض التفاصيل والبدء <i class="fa-solid fa-arrow-left ms-1"></i>
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="f-empty-state">
+                <div class="f-empty-icon"><i class="fa-solid fa-clipboard-question"></i></div>
+                <h4 class="fw-bold mb-2">لا توجد اختبارات متاحة حالياً</h4>
+                <p class="text-muted mb-4">جرّب تغيير معايير البحث، أو انتظر إضافة اختبارات جديدة من المعلم.</p>
+                {% if can_manage_quizzes %}
+                    <a href="{% url 'assessments:quiz_create' %}" class="btn btn-forsaty-primary rounded-pill px-4">
+                        <i class="fa-solid fa-plus me-1"></i> إنشاء اختبار جديد
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 400" fill="none">
+  <rect width="560" height="400" rx="28" fill="#17243D"/>
+  <circle cx="470" cy="80" r="95" fill="#FF704F" fill-opacity="0.16"/>
+  <circle cx="80" cy="330" r="105" fill="#D8E9DF" fill-opacity="0.14"/>
+
+  <!-- Business Canvas Grid -->
+  <rect x="48" y="48" width="464" height="304" rx="18" fill="#FFFFFF" fill-opacity="0.06" stroke="#F4EFE5" stroke-opacity="0.16" stroke-width="1.5"/>
+  <rect x="76" y="76" width="124" height="114" rx="14" fill="#F4EFE5" fill-opacity="0.12"/>
+  <rect x="218" y="76" width="124" height="114" rx="14" fill="#D8E9DF" fill-opacity="0.18"/>
+  <rect x="360" y="76" width="124" height="114" rx="14" fill="#FF704F" fill-opacity="0.20"/>
+
+  <!-- Icons inside blocks -->
+  <circle cx="138" cy="118" r="18" fill="#F4EFE5"/>
+  <rect x="104" y="150" width="68" height="8" rx="4" fill="#F4EFE5" fill-opacity="0.8"/>
+  <rect x="114" y="166" width="48" height="6" rx="3" fill="#F4EFE5" fill-opacity="0.45"/>
+
+  <circle cx="280" cy="118" r="18" fill="#D8E9DF"/>
+  <rect x="246" y="150" width="68" height="8" rx="4" fill="#D8E9DF"/>
+  <rect x="256" y="166" width="48" height="6" rx="3" fill="#D8E9DF" fill-opacity="0.6"/>
+
+  <circle cx="422" cy="118" r="18" fill="#FF704F"/>
+  <rect x="388" y="150" width="68" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
+  <rect x="398" y="166" width="48" height="6" rx="3" fill="#FFFFFF" fill-opacity="0.5"/>
+
+  <!-- Bottom milestone bar -->
+  <rect x="76" y="214" width="408" height="110" rx="16" fill="#FFFFFF"/>
+  <rect x="350" y="240" width="108" height="12" rx="6" fill="#17243D"/>
+  <rect x="298" y="262" width="160" height="8" rx="4" fill="#17243D" fill-opacity="0.35"/>
+  <rect x="102" y="286" width="356" height="12" rx="6" fill="#F4EFE5"/>
+  <rect x="210" y="286" width="248" height="12" rx="6" fill="#FF704F"/>
+  <circle cx="124" cy="252" r="18" fill="#D8E9DF"/>
+  <path d="M117 252 L122 257 L132 246" stroke="#17243D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

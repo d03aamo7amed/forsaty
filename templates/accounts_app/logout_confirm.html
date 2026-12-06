@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}تسجيل الخروج | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper d-flex align-items-center">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-5">
+                <div class="profile-card p-4 p-md-5 text-center">
+                    <div class="f-confirm-icon">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </div>
+                    <h3 class="fw-bold mb-2">تأكيد تسجيل الخروج</h3>
+                    <p class="text-muted mb-4">
+                        هل أنت متأكد من رغبتك في تسجيل الخروج من حسابك
+                        <strong>{{ user.get_full_name|default:user.username }}</strong>؟
+                    </p>
+                    <form method="post" action="{% url 'accounts_app:logout' %}" class="d-flex justify-content-center gap-2 flex-wrap">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold">
+                            <i class="fa-solid fa-right-from-bracket me-1"></i> نعم، تسجيل الخروج
+                        </button>
+                        <a href="{% url 'core:home' %}" class="btn btn-outline-navy rounded-pill px-4">
+                            العودة للرئيسية
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

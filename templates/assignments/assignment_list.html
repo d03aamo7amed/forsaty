@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}التكليفات والأنشطة العملية | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/assignments.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container position-relative" style="z-index: 1;">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">الرئيسية</a></li>
+                <li class="breadcrumb-item active" aria-current="page">التكليفات</li>
+            </ol>
+        </nav>
+
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <div class="page-banner-eyebrow">
+                    <i class="fa-solid fa-tasks"></i>
+                    <span>الأنشطة والتكليفات العملية</span>
+                </div>
+                <h1 class="h2 fw-bold mb-2">طبّق مهاراتك الريادية في تكليفات عملية</h1>
+                <p class="page-banner-lead mb-0">
+                    تصفّح التكليفات المطلوبة، ارفع ملفاتك أو روابط أعمالك، وتابع تقييمات وملاحظات المعلم خطوة بخطوة.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                {% if can_manage_assignments %}
+                    <a href="{% url 'assignments:manage_assignments' %}" class="btn btn-forsaty-accent fw-bold px-4 py-2 rounded-pill">
+                        <i class="fa-solid fa-sliders me-2"></i> إدارة التكليفات (للمعلم)
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        {% if user.is_authenticated and user.is_student %}
+            <!-- Student Status Summary -->
+            <div class="row g-3 mb-4 tabular-nums">
+                <div class="col-6 col-lg-3">
+                    <div class="f-kpi-card d-flex align-items-center gap-3">
+                        <span class="f-kpi-icon navy"><i class="fa-regular fa-clock"></i></span>
+                        <div>
+                            <div class="text-muted small">لم يسلّم</div>
+                            <div class="fs-3 fw-bold text-navy">{{ summary.not_submitted }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="f-kpi-card d-flex align-items-center gap-3">
+                        <span class="f-kpi-icon danger"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                        <div>
+                            <div class="text-muted small">متأخر</div>
+                            <div class="fs-3 fw-bold text-danger">{{ summary.overdue }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="f-kpi-card d-flex align-items-center gap-3">
+                        <span class="f-kpi-icon coral"><i class="fa-solid fa-hourglass-half"></i></span>
+                        <div>
+                            <div class="text-muted small">تم التسليم (قيد المراجعة)</div>
+                            <div class="fs-3 fw-bold text-coral">{{ summary.submitted }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="f-kpi-card d-flex align-items-center gap-3">
+                        <span class="f-kpi-icon sage"><i class="fa-solid fa-circle-check"></i></span>
+                        <div>
+                            <div class="text-muted small">تم التصحيح</div>
+                            <div class="fs-3 fw-bold text-sage-ink">{{ summary.graded }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Search & Filter -->
+        <div class="f-filter-bar mb-4">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="assignmentSearch" class="form-label small text-muted">ابحث عن تكليف</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="assignmentSearch" name="q" value="{{ query }}" class="form-control" placeholder="اكتب عنوان التكليف أو الكورس...">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="courseFilter" class="form-label small text-muted">تصفية حسب الكورس</label>
+                    <select id="courseFilter" name="course" class="form-select">
+                        <option value="">جميع الكورسات</option>
+                        {% for c in courses_for_filter %}
+                            <option value="{{ c.pk }}" {% if course_filter == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="statusFilter" class="form-label small text-muted">الحالة</label>
+                    <select id="statusFilter" name="status" class="form-select">
+                        <option value="">جميع الحالات</option>
+                        <option value="not_submitted" {% if status_filter == 'not_submitted' %}selected{% endif %}>لم يسلّم</option>
+                        <option value="overdue" {% if status_filter == 'overdue' %}selected{% endif %}>متأخر</option>
+                        <option value="submitted" {% if status_filter == 'submitted' %}selected{% endif %}>تم التسليم</option>
+                        <option value="graded" {% if status_filter == 'graded' %}selected{% endif %}>تم التصحيح</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-forsaty-primary flex-grow-1 rounded-pill">
+                        <i class="fa-solid fa-filter me-1"></i> تصفية
+                    </button>
+                    {% if query or course_filter or status_filter %}
+                        <a href="{% url 'assignments:assignment_list' %}" class="btn btn-outline-navy rounded-pill">إعادة</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        {% if assignments %}
+            <div class="row g-4">
+                {% for item in assignments %}
+                    <div class="col-lg-4 col-md-6">
+                        <article class="assignment-grid-card p-4">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                <span class="f-badge f-badge-navy">
+                                    <i class="fa-solid fa-graduation-cap"></i> {{ item.course.title|truncatechars:26 }}
+                                </span>
+                                <span class="f-badge f-badge-coral tabular-nums">
+                                    {{ item.max_score }} درجة
+                                </span>
+                            </div>
+
+                            <h3 class="h5 fw-bold mb-2">{{ item.title }}</h3>
+                            {% if item.lesson %}
+                                <div class="small text-sage-ink fw-semibold mb-2">
+                                    <i class="fa-solid fa-book-open me-1"></i> الدرس: {{ item.lesson.title }}
+                                </div>
+                            {% endif %}
+                            <p class="text-muted small mb-3 flex-grow-1" style="line-height: 1.8;">
+                                {{ item.description|truncatechars:120 }}
+                            </p>
+
+                            <div class="small text-muted mb-3 pb-3 border-bottom d-flex flex-column gap-1 tabular-nums">
+                                <span>
+                                    <i class="fa-regular fa-calendar-clock me-1 text-coral"></i>
+                                    آخر موعد:
+                                    {% if item.due_date %}
+                                        <strong class="{% if item.server_overdue %}text-danger{% endif %}">{{ item.due_date|date:"Y/m/d H:i" }}</strong>
+                                    {% else %}
+                                        <strong>مفتوح</strong>
+                                    {% endif %}
+                                </span>
+                                <span>
+                                    <i class="fa-solid fa-user-tie me-1 text-navy"></i>
+                                    المدرب: {{ item.course.instructor.get_full_name|default:item.course.instructor.username }}
+                                </span>
+                            </div>
+
+                            {% if user.is_authenticated %}
+                                <div class="mb-3">
+                                    {% if item.student_status_code == 'graded' %}
+                                        <span class="f-badge f-badge-sage w-100 justify-content-center py-2">
+                                            تم التصحيح: {{ item.user_submission.grade }} / {{ item.max_score }}
+                                        </span>
+                                    {% elif item.student_status_code == 'late' %}
+                                        <span class="f-badge f-badge-warning w-100 justify-content-center py-2">
+                                            {{ item.student_status_label }}
+                                        </span>
+                                    {% elif item.student_status_code == 'submitted' %}
+                                        <span class="f-badge f-badge-navy w-100 justify-content-center py-2">
+                                            {{ item.student_status_label }}
+                                        </span>
+                                    {% elif item.student_status_code == 'overdue' %}
+                                        <span class="f-badge f-badge-danger w-100 justify-content-center py-2">
+                                            {{ item.student_status_label }}
+                                        </span>
+                                    {% else %}
+                                        <span class="f-badge f-badge-ivory w-100 justify-content-center py-2">
+                                            {{ item.student_status_label }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+
+                            <div class="d-grid mt-auto">
+                                <a href="{% url 'assignments:assignment_detail' item.pk %}" class="btn btn-forsaty-primary rounded-pill">
+                                    عرض التفاصيل والتسليم <i class="fa-solid fa-arrow-left ms-1"></i>
+                                </a>
+                            </div>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="f-empty-state">
+                <div class="f-empty-icon"><i class="fa-solid fa-folder-open"></i></div>
+                <h4 class="fw-bold mb-2">لا توجد تكليفات مطابقة حالياً</h4>
+                <p class="text-muted mb-4">جرّب تغيير معايير التصفية، أو انتظر نشر تكليفات جديدة من المعلم.</p>
+                {% if can_manage_assignments %}
+                    <a href="{% url 'assignments:assignment_create' %}" class="btn btn-forsaty-primary rounded-pill px-4">
+                        <i class="fa-solid fa-plus me-1"></i> إنشاء واجب جديد
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

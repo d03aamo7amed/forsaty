@@ -1,0 +1,94 @@
+/* ==========================================================================
+   Forsaty | فرصتي — Assignments & Submissions Stylesheet
+   ========================================================================== */
+
+.assignment-card {
+    background-color: var(--f-white);
+    border: 1px solid var(--f-border);
+    border-radius: var(--f-radius-md);
+    box-shadow: var(--f-shadow-xs);
+}
+
+.assignment-grid-card {
+    background-color: var(--f-white);
+    border: 1px solid var(--f-border);
+    border-radius: 20px;
+    box-shadow: var(--f-shadow-xs);
+    transition: var(--f-transition);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.assignment-grid-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--f-shadow-md);
+    border-color: #D2C7B2;
+}
+
+.attachment-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.9rem 1.05rem;
+    border-radius: 13px;
+    background-color: var(--f-ivory-soft);
+    border: 1px solid var(--f-border);
+    flex-wrap: wrap;
+    transition: var(--f-transition);
+}
+
+.attachment-chip:hover {
+    background-color: var(--f-white);
+    border-color: var(--f-navy);
+}
+
+.grade-badge-circle {
+    width: 138px;
+    height: 138px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    border: 7px solid var(--f-sage-ink);
+    background-color: var(--f-sage-soft);
+    color: var(--f-sage-ink);
+    box-shadow: var(--f-shadow-sm);
+}
+
+.grade-badge-circle.pending {
+    border-color: #D48B29;
+    background-color: var(--f-warning-bg);
+    color: var(--f-warning);
+}
+
+.filter-tab-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.48rem 1.05rem;
+    border-radius: var(--f-radius-pill);
+    border: 1.5px solid var(--f-border);
+    background-color: var(--f-white);
+    color: var(--f-navy);
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-decoration: none;
+    transition: var(--f-transition);
+}
+
+.filter-tab-pill:hover {
+    background-color: var(--f-ivory-soft);
+    border-color: var(--f-navy);
+    color: var(--f-navy);
+}
+
+.filter-tab-pill.active {
+    background-color: var(--f-navy);
+    border-color: var(--f-navy);
+    color: var(--f-white);
+}

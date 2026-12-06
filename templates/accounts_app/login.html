@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}تسجيل الدخول | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper d-flex align-items-center">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-9 col-lg-10">
+                <div class="auth-card">
+                    <div class="row g-0">
+                        <!-- Side Welcome Panel -->
+                        <div class="col-lg-5 auth-side-panel">
+                            <div class="position-relative" style="z-index: 1;">
+                                <div class="auth-brand-badge mb-3">
+                                    <i class="fa-solid fa-right-to-bracket"></i>
+                                    <span>مرحباً بعودتك</span>
+                                </div>
+                                <h2 class="fw-bold mb-3">سجّل الدخول إلى فرصتي</h2>
+                                <p class="text-white-50 mb-4" style="line-height: 1.8;">
+                                    واصل رحلتك التعليمية وتابع كورساتك واختباراتك وتفاعل مع مجتمع رواد الأعمال.
+                                </p>
+
+                                <div class="auth-feature-item">
+                                    <span class="auth-feature-icon"><i class="fa-solid fa-at"></i></span>
+                                    <div>
+                                        <h6 class="fw-bold text-white mb-1">دخول مرن وسريع</h6>
+                                        <p class="small text-white-50 mb-0">يمكنك تسجيل الدخول باستخدام البريد الإلكتروني أو اسم المستخدم.</p>
+                                    </div>
+                                </div>
+
+                                <div class="auth-feature-item mb-0">
+                                    <span class="auth-feature-icon"><i class="fa-solid fa-lock"></i></span>
+                                    <div>
+                                        <h6 class="fw-bold text-white mb-1">حماية كاملة لحسابك</h6>
+                                        <p class="small text-white-50 mb-0">تشفير كلمات المرور وصلاحيات وصول مخصصة لكل نوع حساب.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="position-relative pt-4 mt-4 border-top border-white border-opacity-25 small text-white-50" style="z-index: 1;">
+                                مستخدم جديد في المنصة؟
+                                <a href="{% url 'accounts_app:register' %}" class="text-coral fw-bold text-decoration-none ms-1">
+                                    أنشئ حساباً مجانياً
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Login Form Panel -->
+                        <div class="col-lg-7 auth-form-panel">
+                            <div class="mb-4">
+                                <h3 class="fw-bold mb-1">تسجيل الدخول</h3>
+                                <p class="text-muted small mb-0">أدخل بياناتك للوصول إلى حسابك</p>
+                            </div>
+
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger" role="alert">
+                                    {% for error in form.non_field_errors %}
+                                        <div><i class="fa-solid fa-triangle-exclamation me-1"></i> {{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <form method="post" novalidate>
+                                {% csrf_token %}
+                                {% if next %}
+                                    <input type="hidden" name="next" value="{{ next }}">
+                                {% endif %}
+
+                                <!-- Identifier (Email or Username) -->
+                                <div class="mb-3">
+                                    <label for="{{ form.identifier.id_for_label }}" class="form-label">
+                                        {{ form.identifier.label }} <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group auth-input-group">
+                                        <span class="input-group-text"><i class="fa-solid fa-user-check"></i></span>
+                                        {{ form.identifier }}
+                                    </div>
+                                    {% if form.identifier.errors %}
+                                        <div class="text-danger small mt-1">{{ form.identifier.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Password -->
+                                <div class="mb-3">
+                                    <label for="{{ form.password.id_for_label }}" class="form-label">
+                                        {{ form.password.label }} <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group auth-input-group">
+                                        <span class="input-group-text"><i class="fa-solid fa-lock"></i></span>
+                                        {{ form.password }}
+                                        <button type="button" class="btn btn-password-toggle toggle-password-btn" data-target="{{ form.password.id_for_label }}" aria-label="إظهار أو إخفاء كلمة المرور">
+                                            <i class="fa-regular fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    {% if form.password.errors %}
+                                        <div class="text-danger small mt-1">{{ form.password.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Remember Me -->
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <div class="form-check">
+                                        {{ form.remember_me }}
+                                        <label class="form-check-label small text-muted" for="{{ form.remember_me.id_for_label }}">
+                                            {{ form.remember_me.label }}
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-forsaty-primary btn-lg rounded-pill fw-bold">
+                                        <i class="fa-solid fa-right-to-bracket me-2"></i> تسجيل الدخول
+                                    </button>
+                                </div>
+                            </form>
+
+                            <div class="text-center mt-4 pt-3 border-top">
+                                <span class="text-muted small">ليس لديك حساب حتى الآن؟</span>
+                                <a href="{% url 'accounts_app:register' %}" class="fw-bold text-coral text-decoration-none ms-1">
+                                    إنشاء حساب جديد
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

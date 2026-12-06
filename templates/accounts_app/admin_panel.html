@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}لوحة إدارة الحسابات والصلاحيات | منصة فرصتي{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="profile-header-banner mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <span class="f-badge f-badge-coral-solid mb-2">
+                    <i class="fa-solid fa-shield-halved"></i> مركز إدارة الحسابات (Admin Only)
+                </span>
+                <h2 class="fw-bold mb-1">إدارة حسابات المستخدمين والصلاحيات</h2>
+                <p class="text-white-50 mb-0">عرض جميع الحسابات المسجلة، وتصفية الأدوار، وإدارة صلاحيات الوصول.</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{% url 'dashboard:admin_dashboard' %}" class="btn btn-forsaty-accent rounded-pill px-4 fw-bold">
+                    <i class="fa-solid fa-chart-pie me-1"></i> لوحة تحكم الإدارة
+                </a>
+                <a href="{% url 'accounts_app:profile' %}" class="btn btn-hero-outline-light rounded-pill px-4">
+                    <i class="fa-solid fa-arrow-right me-1"></i> الملف الشخصي
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4 tabular-nums">
+        <div class="col-6 col-lg-3">
+            <div class="f-kpi-card d-flex align-items-center gap-3">
+                <span class="f-kpi-icon navy"><i class="fa-solid fa-users"></i></span>
+                <div>
+                    <div class="text-muted small">إجمالي المستخدمين</div>
+                    <div class="fs-3 fw-bold text-navy">{{ stats.total }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="f-kpi-card d-flex align-items-center gap-3">
+                <span class="f-kpi-icon ivory"><i class="fa-solid fa-user-graduate"></i></span>
+                <div>
+                    <div class="text-muted small">الطلاب</div>
+                    <div class="fs-3 fw-bold text-navy">{{ stats.students }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="f-kpi-card d-flex align-items-center gap-3">
+                <span class="f-kpi-icon sage"><i class="fa-solid fa-chalkboard-user"></i></span>
+                <div>
+                    <div class="text-muted small">المعلمون / المدربون</div>
+                    <div class="fs-3 fw-bold text-sage-ink">{{ stats.teachers }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="f-kpi-card d-flex align-items-center gap-3">
+                <span class="f-kpi-icon coral"><i class="fa-solid fa-shield-halved"></i></span>
+                <div>
+                    <div class="text-muted small">المسؤولون</div>
+                    <div class="fs-3 fw-bold text-coral">{{ stats.admins }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter & Search -->
+    <div class="f-filter-bar mb-4">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label for="searchQuery" class="form-label small text-muted">بحث بالاسم أو البريد أو اسم المستخدم</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input type="text" id="searchQuery" name="q" value="{{ search_query }}" class="form-control" placeholder="ابحث عن مستخدم...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label for="roleFilter" class="form-label small text-muted">تصفية حسب نوع الحساب</label>
+                <select id="roleFilter" name="role" class="form-select">
+                    <option value="">جميع الأدوار</option>
+                    {% for value, label in role_choices %}
+                        <option value="{{ value }}" {% if role_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-forsaty-primary flex-grow-1 rounded-pill">
+                    <i class="fa-solid fa-magnifying-glass me-1"></i> بحث
+                </button>
+                <a href="{% url 'accounts_app:admin_panel' %}" class="btn btn-outline-navy rounded-pill">إعادة</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Users Table -->
+    <div class="profile-card p-4">
+        <div class="f-table-wrap">
+            <div class="table-responsive">
+                <table class="table f-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>اسم المستخدم</th>
+                            <th>الاسم الكامل</th>
+                            <th>البريد الإلكتروني</th>
+                            <th>نوع الحساب</th>
+                            <th>الحالة</th>
+                            <th>تاريخ التسجيل</th>
+                            <th class="text-center">إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for account in users_list %}
+                            <tr>
+                                <td class="fw-semibold" dir="ltr">{{ account.username }}</td>
+                                <td>{{ account.get_full_name|default:"—" }}</td>
+                                <td dir="ltr">{{ account.email }}</td>
+                                <td>
+                                    <span class="f-badge
+                                        {% if account.is_platform_admin %}role-badge-admin
+                                        {% elif account.is_teacher %}role-badge-teacher
+                                        {% else %}role-badge-student{% endif %}">
+                                        {{ account.get_role_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if account.is_active %}
+                                        <span class="f-badge f-badge-sage">نشط</span>
+                                    {% else %}
+                                        <span class="f-badge f-badge-danger">معطل</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-muted tabular-nums">{{ account.date_joined|date:"Y/m/d" }}</td>
+                                <td class="text-center">
+                                    <a href="{% url 'accounts_app:admin_user_edit' account.pk %}" class="btn btn-sm btn-outline-navy rounded-pill px-3">
+                                        <i class="fa-solid fa-user-pen me-1"></i> تعديل الصلاحية
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">
+                                    لا توجد حسابات مطابقة لمعايير البحث الحالية.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

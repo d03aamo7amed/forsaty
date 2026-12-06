@@ -1,0 +1,250 @@
+/* ==========================================================================
+   Forsaty | فرصتي — Learning (Courses & Lessons) Stylesheet
+   ========================================================================== */
+
+.course-grid-card {
+    background-color: var(--f-white);
+    border: 1px solid var(--f-border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--f-shadow-xs);
+    transition: var(--f-transition);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.course-grid-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--f-shadow-md);
+    border-color: #D2C7B2;
+}
+
+.course-thumb-wrap {
+    position: relative;
+    height: 202px;
+    overflow: hidden;
+    background-color: var(--f-navy);
+}
+
+.course-thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.course-grid-card:hover .course-thumb-img {
+    transform: scale(1.04);
+}
+
+.course-level-pill {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    padding: 0.34rem 0.85rem;
+    border-radius: var(--f-radius-pill);
+    font-size: 0.78rem;
+    font-weight: 800;
+    font-family: 'Cairo', sans-serif;
+    box-shadow: 0 6px 16px rgba(23, 36, 61, 0.2);
+}
+
+.level-beginner {
+    background-color: var(--f-sage);
+    color: var(--f-sage-ink);
+}
+
+.level-intermediate {
+    background-color: var(--f-ivory);
+    color: var(--f-navy);
+}
+
+.level-advanced {
+    background-color: var(--f-coral);
+    color: var(--f-white);
+}
+
+.learning-card {
+    background-color: var(--f-white);
+    border: 1px solid var(--f-border);
+    border-radius: var(--f-radius-md);
+    box-shadow: var(--f-shadow-xs);
+}
+
+.lesson-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1.05rem 1.25rem;
+    border: 1px solid var(--f-border);
+    border-radius: 15px;
+    background-color: var(--f-white);
+    transition: var(--f-transition);
+    text-decoration: none;
+    color: var(--f-navy);
+}
+
+.lesson-list-item:hover {
+    border-color: var(--f-navy);
+    background-color: var(--f-ivory-soft);
+    transform: translateX(-4px);
+    box-shadow: var(--f-shadow-xs);
+}
+
+.lesson-order-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background-color: var(--f-ivory);
+    color: var(--f-navy);
+    font-family: 'Cairo', sans-serif;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid var(--f-border-light);
+}
+
+.lesson-order-badge.completed {
+    background-color: var(--f-sage);
+    color: var(--f-sage-ink);
+    border-color: var(--f-sage-mid);
+}
+
+/* Distraction-free Lesson Theater */
+.lesson-theater-bar {
+    background-color: var(--f-navy);
+    color: var(--f-white);
+    padding: 1.15rem 0;
+    border-bottom: 2px solid var(--f-coral);
+}
+
+.lesson-theater-bar a {
+    color: rgba(244, 239, 229, 0.8);
+    text-decoration: none;
+}
+
+.lesson-theater-bar a:hover {
+    color: var(--f-white);
+}
+
+.lesson-sidebar {
+    position: sticky;
+    top: 86px;
+}
+
+.sidebar-lesson-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.78rem 0.92rem;
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--f-text-secondary);
+    border: 1px solid transparent;
+    transition: var(--f-transition);
+    margin-bottom: 0.35rem;
+}
+
+.sidebar-lesson-link:hover {
+    background-color: var(--f-ivory-soft);
+    color: var(--f-navy);
+}
+
+.sidebar-lesson-link.active {
+    background-color: var(--f-ivory);
+    border-color: var(--f-coral);
+    color: var(--f-navy);
+    font-weight: 700;
+    box-shadow: var(--f-shadow-xs);
+}
+
+.lesson-content-body {
+    font-family: 'Tajawal', 'Cairo', sans-serif;
+    font-size: 1.09rem;
+    line-height: 2.02;
+    color: var(--f-navy);
+}
+
+.lesson-image-box img {
+    max-height: 480px;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 16px;
+    border: 1px solid var(--f-border);
+}
+
+.resource-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 1.05rem;
+    border-radius: 13px;
+    background-color: var(--f-ivory-soft);
+    border: 1px solid var(--f-border);
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    transition: var(--f-transition);
+}
+
+.resource-item:hover {
+    background-color: var(--f-white);
+    border-color: var(--f-navy);
+}
+
+@media (max-width: 991.98px) {
+    .lesson-sidebar {
+        position: static;
+    }
+}
+
+/* Enhanced Lesson Clarity, Contrast & Applied Sections */
+.lesson-theater-bar .breadcrumb-item,
+.lesson-theater-bar .breadcrumb-item a {
+    color: rgba(255, 255, 255, 0.86);
+}
+
+.lesson-theater-bar .breadcrumb-item.lesson-breadcrumb-active,
+.lesson-theater-bar .breadcrumb-item + .breadcrumb-item::before {
+    color: #FFFFFF;
+}
+
+.lesson-content-body h2,
+.lesson-content-body h3,
+.lesson-content-body h4 {
+    color: var(--f-navy);
+    font-weight: 800;
+    margin-top: 1.35rem;
+    margin-bottom: 0.65rem;
+    padding-right: 0.7rem;
+    border-right: 4px solid var(--f-coral);
+}
+
+.lesson-guide-box {
+    background-color: var(--f-ivory-soft);
+    border: 1px solid var(--f-border);
+    border-right: 4px solid var(--f-sage-ink);
+    border-radius: 16px;
+}
+
+.lesson-guide-heading {
+    color: var(--f-navy) !important;
+    font-weight: 800;
+}
+
+.lesson-sub-heading {
+    color: var(--f-navy) !important;
+    font-weight: 800;
+}
+
+.lesson-time-pill {
+    background-color: var(--f-sage);
+    color: var(--f-sage-ink);
+    font-weight: 800;
+    padding: 0.3rem 0.8rem;
+    border-radius: var(--f-radius-pill);
+}
